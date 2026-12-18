@@ -1,0 +1,8 @@
+# Per-code-repository configuration. Commit this file to the shared GitHub
+# repository; it carries no secrets.
+project: __PROJECT_ID__
+server:
+  url: https://__COORDINATOR__
+forge:
+  kind: github
+

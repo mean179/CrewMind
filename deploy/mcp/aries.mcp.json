@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "aries": {
+      "type": "stdio",
+      "command": "aries",
+      "args": ["-C", "/absolute/path/to/shared-repo", "mcp"],
+      "env": {
+        "ARIES_HARNESS": "dsh"
+      }
+    }
+  }
+}
+

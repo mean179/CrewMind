@@ -1,0 +1,33 @@
+# Apply with a project admin's own key after the file is committed:
+#   aries workflow diff .aries/workflow.yaml
+#   aries workflow set .aries/workflow.yaml
+#
+# Agent principals cannot pass these checks. They hand work off as done;
+# a human merges the PR, then reports landing with `aries land`.
+version: 1
+ci: ["@admins"]
+types:
+  default:
+    acceptance:
+      - PR uses the CrewMind template and names the Aries Issue ID
+      - Required local tests were run and their results are in the PR
+      - text: Reviewed and merged by the maintainer
+        check: landed
+    checks: [landed]
+    closeout:
+      - Delete temporary worktrees and local scratch files
+      - Leave the main checkout on the default branch
+  task:
+    acceptance:
+      - Scope and verification evidence are recorded on the PR
+      - text: Reviewed and merged by the maintainer
+        check: landed
+    checks: [landed]
+  epic:
+    acceptance: []
+    checks: []
+    approve: {approvers: ["@admins"]}
+  chore:
+    acceptance: [The result is recorded on the issue]
+    checks: []
+

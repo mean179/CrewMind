@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# CrewMind demo coordinator wrapper.
+
+set -Eeuo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPTS="${ROOT}/scripts"
+
+# shellcheck source=scripts/lib/common.sh
+source "${SCRIPTS}/lib/common.sh"
+
+usage() {
+  cat <<'EOF'
+usage: crewmind <command> [args]
+
+  doctor         check local prerequisites
+  build          build Aries 0.12 into .runtime/bin
+  init           initialize local PostgreSQL, coordinator config, admin key, and Aries store
+  up             start PostgreSQL, ariesd, and Tailscale Serve
+  down           stop ariesd and local PostgreSQL
+  status         show coordinator health and authentication
+  identity ...   generate/register independent agent or human identities
+  repo-init ...  write .aries.yaml, PR template, and workflow into a code repo
+  setup-agent .. configure Claude Code, Codex, or a DSH MCP entry
+  verify ...     run demo preflight; --smoke also checks issue/memory lifecycle
+  test           run static checks on this project
+
+Common flows:
+  bin/crewmind doctor
+  bin/crewmind init
+  bin/crewmind up
+  bin/crewmind identity create agent-claude --kind agent --owner human-admin
+  bin/crewmind repo-init /path/to/demo-repo
+  bin/crewmind verify --principal agent-claude
+EOF
+}
+
+[[ $# -ge 1 ]] || { usage >&2; exit 1; }
+command="$1"
+shift
+
+case "$command" in
+  doctor) exec "${SCRIPTS}/check-prereqs.sh" "$@" ;;
+  build) exec "${SCRIPTS}/build-aries.sh" "$@" ;;
+  init-postgres) exec "${SCRIPTS}/init-postgres.sh" "$@" ;;
+  init)
+    if [[ ! -x "$CREWMIND_ARIES_BIN" || ! -x "$CREWMIND_ARIESD_BIN" ]]; then
+      "${SCRIPTS}/build-aries.sh"
+    fi
+    "${SCRIPTS}/init-postgres.sh"
+    exec "${SCRIPTS}/init-coordinator.sh" "$@"
+    ;;
+  up) exec "${SCRIPTS}/start-coordinator.sh" "$@" ;;
+  down) exec "${SCRIPTS}/stop-coordinator.sh" "$@" ;;
+  status) exec "${SCRIPTS}/status.sh" "$@" ;;
+  identity) exec "${SCRIPTS}/manage-identity.sh" "$@" ;;
+  repo-init) exec "${SCRIPTS}/repo-init.sh" "$@" ;;
+  setup-agent) exec "${SCRIPTS}/setup-agent.sh" "$@" ;;
+  verify) exec "${SCRIPTS}/verify.sh" "$@" ;;
+  test) exec "${ROOT}/tests/static.sh" "$@" ;;
+  help|-h|--help) usage ;;
+  *) usage >&2; die "unknown command: ${command}" ;;
+esac
+
