@@ -2,6 +2,8 @@
 /.env
 /.runtime/
 .DS_Store
+__pycache__/
+*.pyc
 
 # Generated per-checkout project config (commit it in a deployed repo, not here)
 /.aries.yaml

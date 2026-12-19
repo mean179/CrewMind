@@ -100,5 +100,9 @@ else
   warn "Tailscale Serve is disabled; expose 127.0.0.1:${CREWMIND_ARIES_PORT} through your own HTTPS proxy"
 fi
 
+if [[ -s "$CREWMIND_WEB_CONFIG" ]]; then
+  "${script_dir}/start-web.sh"
+fi
+
 info "coordinator is up"
 

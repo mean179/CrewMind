@@ -20,8 +20,16 @@ usage: crewmind <command> [args]
   down           stop ariesd and local PostgreSQL
   status         show coordinator health and authentication
   identity ...   generate/register independent agent or human identities
+  invite ...     create a one-time coordinator invitation
+  join ...       redeem an invitation and configure a member machine
   repo-init ...  write .aries.yaml, PR template, and workflow into a code repo
   setup-agent .. configure Claude Code, Codex, or a DSH MCP entry
+  request ...    record a requirement as an approval-held epic
+  plan ...       prepare or launch a Planner Harness for a requirement
+  review ...     inspect and modify a plan in the terminal
+  approve ...    validate a plan and pass its human approval gate
+  web-init ...   register the read-only Aries reader and initialize the web BFF
+  web ...        start, stop, inspect, or foreground-run the release workbench
   verify ...     run demo preflight; --smoke also checks issue/memory lifecycle
   test           run static checks on this project
 
@@ -31,6 +39,13 @@ Common flows:
   bin/crewmind up
   bin/crewmind identity create agent-claude --kind agent --owner human-admin
   bin/crewmind repo-init /path/to/demo-repo
+  bin/crewmind invite --harness dsh --principal agent-dsh-member
+  bin/crewmind join '<invite-url>' --repo /path/to/demo-repo
+  bin/crewmind request "Add GitHub login" --repo /path/to/demo-repo
+  bin/crewmind plan cm-... --repo /path/to/demo-repo --planner codex --planner-key ~/.ssh/agent-codex
+  bin/crewmind review cm-... --repo /path/to/demo-repo
+  bin/crewmind web-init --repo /path/to/demo-repo
+  bin/crewmind web start
   bin/crewmind verify --principal agent-claude
 EOF
 }
@@ -54,8 +69,18 @@ case "$command" in
   down) exec "${SCRIPTS}/stop-coordinator.sh" "$@" ;;
   status) exec "${SCRIPTS}/status.sh" "$@" ;;
   identity) exec "${SCRIPTS}/manage-identity.sh" "$@" ;;
+  invite|join)
+    need python3 "install python3"
+    exec python3 "${SCRIPTS}/onboarding.py" "${command}" "$@"
+    ;;
   repo-init) exec "${SCRIPTS}/repo-init.sh" "$@" ;;
   setup-agent) exec "${SCRIPTS}/setup-agent.sh" "$@" ;;
+  request|plan|review|approve)
+    need python3 "install python3"
+    exec python3 "${SCRIPTS}/requirements.py" "${command}" "$@"
+    ;;
+  web-init) exec "${SCRIPTS}/web-init.sh" "$@" ;;
+  web) exec "${SCRIPTS}/manage-web.sh" "$@" ;;
   verify) exec "${SCRIPTS}/verify.sh" "$@" ;;
   test) exec "${ROOT}/tests/static.sh" "$@" ;;
   help|-h|--help) usage ;;

@@ -63,7 +63,11 @@ Next steps in ${repo}:
   3. As the project admin, apply the workflow:
        ARIES_KEY_FILE=${CREWMIND_ADMIN_KEY} aries -C ${repo} workflow diff .aries/workflow.yaml
        ARIES_KEY_FILE=${CREWMIND_ADMIN_KEY} aries -C ${repo} workflow set .aries/workflow.yaml
-  4. On each agent machine run:
+  4. For another machine, run on the coordinator:
+       bin/crewmind invite --harness codex --principal agent-codex
+     then on that machine:
+       bin/crewmind join '<invite-url>' --repo ${repo}
+  5. The manual identity fallback remains available with:
        bin/crewmind setup-agent --harness codex --repo ${repo} --principal agent-codex --key ~/.ssh/<agent-key>
 EOF
 

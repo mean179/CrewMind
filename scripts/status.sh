@@ -71,6 +71,21 @@ if [[ -f "$CREWMIND_ADMIN_REPO_CONFIG" && -f "$CREWMIND_ADMIN_KEY" ]] && port_op
   fi
 fi
 
+if [[ -s "$CREWMIND_WEB_CONFIG" ]]; then
+  web_port="$(python3 - "$CREWMIND_WEB_CONFIG" <<'PY'
+import json, sys
+print(json.load(open(sys.argv[1], encoding='utf-8'))['port'])
+PY
+)"
+  if [[ -s "$CREWMIND_WEB_PID" ]] && kill -0 "$(tr -d '[:space:]' < "$CREWMIND_WEB_PID")" 2>/dev/null; then
+    ok "release workbench is running (pid $(tr -d '[:space:]' < "$CREWMIND_WEB_PID"), port ${web_port})"
+  elif port_open "$CREWMIND_WEB_HOST" "$web_port"; then
+    note "release workbench port ${web_port} is listening (not started by this pidfile)"
+  else
+    bad "release workbench is not listening on port ${web_port}"
+  fi
+fi
+
 if (( failures > 0 )); then
   printf '\n%d coordinator check(s) failed.\n' "$failures" >&2
   exit 1

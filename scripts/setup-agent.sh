@@ -87,8 +87,13 @@ case "$harness" in
 }
 EOF
     chmod 600 "$snippet"
-    info "DSH requires manual configuration; merge this entry into DSH's MCP config:"
-    printf '  %s\n' "$snippet"
+    info "DSH MCP snippet: ${snippet}"
+    if have python3 && python3 "${CREWMIND_ROOT}/scripts/onboarding.py" configure-dsh \
+      --repo "$repo" --key "$key_path"; then
+      info "updated DSH profile patch files that did not already define mcp-aries"
+    else
+      warn "could not update DSH profiles automatically; merge ${snippet} into cordis.patch.yml"
+    fi
     ;;
 esac
 

@@ -38,6 +38,9 @@ contains "$ROOT/config/aries.yaml.template" "server:" "client config has server 
 contains "$ROOT/config/aries.yaml.template" "kind: github" "client config names GitHub forge"
 contains "$ROOT/config/workflow.yaml" "check: landed" "workflow requires landed evidence"
 contains "$ROOT/deploy/github/PULL_REQUEST_TEMPLATE.md" "Aries: cm-..." "PR template contains Aries trailer"
+contains "$ROOT/web/index.html" "/api/snapshot" "web frontend reads the coordinator snapshot API"
+contains "$ROOT/web/index.html" "new EventSource('/api/events')" "web frontend subscribes to coordinator events"
+contains "$ROOT/web/index.html" "Aries 只读投影" "web requirements are an Aries read-only projection"
 
 contains "$ROOT/prompts/split-task-plan.md" "\`dep\`" "planner prompt uses Aries dep tool"
 contains "$ROOT/prompts/split-task-plan.md" "\`gate\`" "planner prompt can add human gates"
@@ -56,6 +59,39 @@ if python_bin="$(command -v python3 2>/dev/null)"; then
     pass "DSH MCP template is valid JSON"
   else
     fail "DSH MCP template is invalid JSON"
+  fi
+  python_files=(
+    "$ROOT"/scripts/*.py
+    "$ROOT"/scripts/lib/*.py
+    "$ROOT"/tests/*.py
+  )
+  if "$python_bin" -m py_compile "${python_files[@]}"; then
+    pass "Python helper syntax"
+  else
+    fail "Python helper syntax"
+  fi
+  if "$python_bin" -m unittest discover -s "$ROOT/tests" -p 'test_*.py' >/dev/null; then
+    pass "onboarding, requirement, and web tests"
+  else
+    fail "onboarding, requirement, and web tests"
+  fi
+  if node_bin="$(command -v node 2>/dev/null)"; then
+    "$python_bin" - "$ROOT/web/index.html" /tmp/crewmind-web-check.js <<'PY'
+import re
+import sys
+from pathlib import Path
+
+text = Path(sys.argv[1]).read_text(encoding="utf-8")
+match = re.search(r"<script>\n(.*)\n</script>", text, re.S)
+if not match:
+    raise SystemExit(1)
+Path(sys.argv[2]).write_text(match.group(1), encoding="utf-8")
+PY
+    if "$node_bin" --check /tmp/crewmind-web-check.js >/dev/null; then
+      pass "web frontend JavaScript syntax"
+    else
+      fail "web frontend JavaScript syntax"
+    fi
   fi
 fi
 

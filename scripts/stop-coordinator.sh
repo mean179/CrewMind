@@ -19,6 +19,13 @@ while (($# > 0)); do
   shift
 done
 
+if [[ -s "$CREWMIND_WEB_CONFIG" ]]; then
+  script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  web_args=()
+  [[ "$clear_tailscale" == "1" ]] && web_args+=(--clear-tailscale)
+  "${script_dir}/stop-web.sh" "${web_args[@]}"
+fi
+
 if [[ -s "$CREWMIND_ARIESD_PID" ]]; then
   pid="$(tr -d '[:space:]' < "$CREWMIND_ARIESD_PID")"
   if kill -0 "$pid" 2>/dev/null; then

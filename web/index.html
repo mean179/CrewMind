@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f2f5fa">
+<title>CrewMind 发布工作台 · Aries 协作与发布建议</title>
+<style>
+:root{
+  --bg:#f2f5fa;
+  --surface:#ffffff;
+  --surface-soft:#f8fafc;
+  --border:#e3e8f0;
+  --border-strong:#cbd5e1;
+  --text:#0f172a;
+  --text-2:#334155;
+  --muted:#64748b;
+  --muted-2:#94a3b8;
+  --accent:#2563eb;
+  --accent-dark:#1d4ed8;
+  --accent-soft:#eff6ff;
+  --ok:#10b981;
+  --ok-bg:#ecfdf5;
+  --ok-text:#047857;
+  --warn:#f59e0b;
+  --warn-bg:#fffbeb;
+  --warn-text:#b45309;
+  --danger:#ef4444;
+  --danger-bg:#fef2f2;
+  --danger-text:#b91c1c;
+  --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 30px -12px rgba(15,23,42,.12);
+  --radius:18px;
+  --font:"Segoe UI Variable","Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;min-height:100vh;font-family:var(--font);color:var(--text);line-height:1.5;
+  background:
+    radial-gradient(1100px 520px at 8% -10%, rgba(37,99,235,.10), transparent 62%),
+    radial-gradient(900px 460px at 100% 0%, rgba(14,165,233,.08), transparent 58%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+body.drawer-open{overflow:hidden;}
+button,input,select,textarea{font-family:inherit;}
+button{cursor:pointer;}
+a{color:var(--accent);}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+.skip-link{position:absolute;left:-9999px;top:8px;z-index:200;background:#0f172a;color:#fff;padding:10px 14px;border-radius:8px;font-size:14px;text-decoration:none;}
+.skip-link:focus{left:12px;}
+.ico{flex:none;display:inline-block;vertical-align:middle;}
+
+/* Header */
+.app-header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(226,232,240,.9);}
+.header-inner{max-width:1180px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:12px;min-width:0;}
+.brand-mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,#2563eb,#0ea5e9);color:#fff;display:grid;place-items:center;box-shadow:0 8px 18px -8px rgba(37,99,235,.7);flex:none;}
+.brand-text{min-width:0;}
+.brand-text h1{font-size:17px;line-height:1.2;margin:0;font-weight:700;letter-spacing:.01em;}
+.brand-text p{margin:3px 0 0;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.win-tag{font-size:11px;font-weight:600;color:#1d4ed8;background:#eff6ff;border:1px solid #dbeafe;padding:1px 6px;border-radius:6px;white-space:nowrap;}
+.header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.status-chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:6px 10px;border-radius:999px;border:1px solid transparent;white-space:nowrap;}
+.status-chip .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none;}
+.status-chip.ok{color:#047857;background:#ecfdf5;border-color:#d1fae5;}
+.status-chip.ok .dot{box-shadow:0 0 0 3px rgba(16,185,129,.16);}
+.status-chip.warn{color:#b45309;background:#fffbeb;border-color:#fde68a;}
+.status-chip.warn .dot{box-shadow:0 0 0 3px rgba(245,158,11,.18);}
+
+/* Quick nav */
+.quick-nav{max-width:1180px;margin:0 auto;padding:12px 20px 0;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;}
+.quick-nav::-webkit-scrollbar{display:none;}
+.quick-nav a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 13px;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid var(--border);color:var(--text-2);font-size:13px;font-weight:600;text-decoration:none;transition:background .15s,border-color .15s,color .15s;}
+.quick-nav a:hover{background:#fff;border-color:#bfdbfe;color:var(--accent);}
+.quick-nav a:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;}
+
+/* Layout */
+.page{max-width:1180px;margin:0 auto;padding:16px 20px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:20px;}
+section{scroll-margin-top:84px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);}
+.section-card{padding:22px;animation:rise .35s ease both;}
+@keyframes rise{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
+.section-title-wrap{display:flex;gap:12px;align-items:flex-start;min-width:0;}
+.icon-tile{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;flex:none;background:#f1f5f9;color:#334155;}
+.icon-tile.accent{background:linear-gradient(145deg,#2563eb,#0ea5e9);color:#fff;box-shadow:0 8px 16px -8px rgba(37,99,235,.65);}
+.icon-tile.blue{background:#eff6ff;color:#1d4ed8;}
+.icon-tile.violet{background:#f5f3ff;color:#6d28d9;}
+.icon-tile.green{background:#ecfdf5;color:#047857;}
+.section-head h2{font-size:20px;line-height:1.25;margin:0;letter-spacing:-.01em;display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.section-sub{margin:5px 0 0;color:var(--muted);font-size:13px;line-height:1.5;}
+.title-tag{font-size:10.5px;font-weight:700;letter-spacing:.04em;color:#1d4ed8;background:#eff6ff;border:1px solid #dbeafe;border-radius:6px;padding:2px 7px;}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--border-strong);background:#fff;color:var(--text);font-size:14px;font-weight:600;line-height:1;white-space:nowrap;text-decoration:none;transition:background .15s,border-color .15s,box-shadow .15s,transform .1s;-webkit-tap-highlight-color:transparent;}
+.btn:hover{background:#f8fafc;border-color:#94a3b8;}
+.btn:active{transform:translateY(1px);}
+.btn:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;}
+.btn-primary{background:linear-gradient(180deg,#2563eb,#1d4ed8);border-color:#1d4ed8;color:#fff;box-shadow:0 8px 16px -10px rgba(37,99,235,.8);}
+.btn-primary:hover{background:linear-gradient(180deg,#1d4ed8,#1e40af);border-color:#1e40af;}
+.btn-soft{background:#eff6ff;border-color:#dbeafe;color:#1d4ed8;}
+.btn-soft:hover{background:#dbeafe;border-color:#bfdbfe;}
+.btn-ghost{background:transparent;border-color:transparent;color:var(--text-2);}
+.btn-ghost:hover{background:#f1f5f9;border-color:#e2e8f0;}
+.btn-danger{background:#fff;border-color:#fecaca;color:#b91c1c;}
+.btn-danger:hover{background:#fef2f2;border-color:#fca5a5;}
+.btn-sm{min-height:44px;padding:0 12px;font-size:13px;}
+.icon-btn{width:44px;height:44px;min-width:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--muted);transition:background .15s,color .15s,border-color .15s;-webkit-tap-highlight-color:transparent;}
+.icon-btn:hover{background:#f1f5f9;color:var(--text);}
+.icon-btn:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;}
+.icon-btn.danger:hover{background:#fef2f2;color:#b91c1c;}
+
+/* Inputs */
+input[type="text"],input[type="number"],input[type="date"],select,textarea{width:100%;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-strong);background:#fff;color:var(--text);font-size:16px;line-height:1.3;transition:border-color .15s,box-shadow .15s;color-scheme:light;}
+input::placeholder{color:#94a3b8;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(37,99,235,.12);}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:700;line-height:1;padding:4px 7px;border-radius:999px;white-space:nowrap;border:1px solid transparent;}
+.badge-p0{background:#fef2f2;color:#b91c1c;border-color:#fecaca;}
+.badge-p1{background:#fff7ed;color:#c2410c;border-color:#fed7aa;}
+.badge-p2{background:#f1f5f9;color:#475569;border-color:#e2e8f0;}
+.badge-danger,.badge-fail{background:#fef2f2;color:#b91c1c;border-color:#fecaca;}
+.badge-warn,.badge-risk{background:#fffbeb;color:#b45309;border-color:#fde68a;}
+.badge-ok,.badge-pass{background:#ecfdf5;color:#047857;border-color:#d1fae5;}
+.badge-info{background:#eff6ff;color:#1d4ed8;border-color:#dbeafe;}
+.badge-muted{background:#f8fafc;color:#64748b;border-color:#e2e8f0;}
+
+/* Today */
+.today-card{background:linear-gradient(135deg,#ffffff 0%,#f5f9ff 55%,#eef6ff 100%);border-color:#dbe7fb;}
+.today-summary{display:flex;gap:8px;flex-wrap:wrap;}
+.stat-chip{display:inline-flex;align-items:baseline;gap:5px;font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:999px;padding:7px 12px;white-space:nowrap;}
+.stat-chip strong{font-size:15px;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums;}
+.stat-chip.danger{color:var(--danger-text);background:var(--danger-bg);border-color:#fecaca;}
+.stat-chip.danger strong{color:var(--danger-text);}
+.list-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 10px 2px;}
+.toolbar-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.hint-inline{font-size:12px;color:var(--muted);}
+.todo-list{display:flex;flex-direction:column;gap:10px;}
+.todo-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:#fff;border:1px solid var(--border);border-radius:14px;transition:border-color .15s,box-shadow .15s;}
+.todo-item:hover{border-color:#cbd5e1;box-shadow:0 6px 16px -12px rgba(15,23,42,.25);}
+.todo-item.is-overdue{border-color:#fecaca;background:linear-gradient(90deg,#fff7f7,#fff 55%);box-shadow:inset 3px 0 0 var(--danger);}
+.todo-item.is-done{opacity:.62;background:#f8fafc;}
+.todo-item.is-done .todo-title{text-decoration:line-through;color:var(--muted);}
+.todo-check{position:relative;width:44px;height:44px;border:0;background:transparent;padding:0;display:grid;place-items:center;flex:none;color:#fff;-webkit-tap-highlight-color:transparent;}
+.todo-check::before{content:"";position:absolute;inset:9px;border-radius:9px;border:1.8px solid #cbd5e1;background:#fff;transition:background .15s,border-color .15s;}
+.todo-check.checked::before{background:var(--ok);border-color:var(--ok);}
+.todo-check .ico{position:relative;z-index:1;}
+.todo-check:hover::before{border-color:var(--accent);}
+.todo-check:focus-visible{outline:none;}
+.todo-check:focus-visible::before{outline:3px solid rgba(37,99,235,.35);outline-offset:2px;}
+.todo-main{min-width:0;flex:1;}
+.todo-title{font-size:15px;font-weight:600;line-height:1.45;word-break:break-word;}
+.todo-tags{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:6px;}
+.todo-date{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--muted);}
+.todo-actions{display:flex;align-items:center;gap:4px;flex:none;}
+.todo-form{display:grid;grid-template-columns:minmax(0,1fr) 120px 156px auto;gap:10px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--border);}
+.todo-form .btn{min-width:120px;}
+
+/* Empty state */
+.empty{padding:26px 16px;text-align:center;color:var(--muted);border:1px dashed #d7dfea;border-radius:14px;background:#fafcff;font-size:13px;line-height:1.6;}
+.empty .empty-ico{width:46px;height:46px;margin:0 auto 8px;border-radius:14px;background:#eff6ff;color:#1d4ed8;display:grid;place-items:center;}
+.empty p{margin:0;}
+
+/* Stats */
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px;}
+.stat-tile{border:1px solid var(--border);border-radius:14px;padding:14px 16px;background:linear-gradient(180deg,#fff,#fbfdff);min-width:0;}
+.stat-label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:6px;}
+.stat-value{display:block;font-size:24px;font-weight:700;letter-spacing:-.02em;line-height:1.15;color:var(--text);font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.stat-value.ok{color:#047857;}
+.stat-value.warn{color:#b45309;}
+.stat-value.danger{color:#b91c1c;}
+.stat-foot{display:block;margin-top:5px;font-size:11.5px;color:var(--muted);line-height:1.4;overflow-wrap:anywhere;}
+
+/* Compat + advice */
+.compat-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:16px;align-items:start;margin-bottom:18px;}
+.advice-panel{position:relative;overflow:hidden;border-radius:16px;padding:18px;color:#f8fafc;background:linear-gradient(155deg,#0f172a 0%,#172554 55%,#1e3a8a 100%);box-shadow:0 18px 36px -22px rgba(15,23,42,.75);min-width:0;}
+.advice-panel::after{content:"";position:absolute;right:-64px;top:-74px;width:210px;height:210px;border-radius:50%;background:radial-gradient(circle,rgba(96,165,250,.35),transparent 70%);pointer-events:none;}
+.advice-panel > *{position:relative;z-index:1;}
+.advice-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;}
+.advice-kicker{font-size:10px;letter-spacing:.14em;font-weight:700;color:#93c5fd;}
+.advice-top h3{margin:3px 0 0;font-size:16px;font-weight:700;color:#fff;}
+.advice-time{font-size:11px;color:#94a3b8;white-space:nowrap;}
+.verdict-row{display:flex;align-items:center;gap:14px;margin:14px 0 12px;}
+.ring-wrap{width:98px;height:98px;flex:none;}
+.verdict-main{min-width:0;}
+.verdict-badge{display:inline-flex;align-items:center;gap:8px;font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.2;color:var(--level-color,#fbbf24);}
+.verdict-badge .signal{width:11px;height:11px;border-radius:50%;background:currentColor;box-shadow:0 0 0 4px rgba(255,255,255,.12),0 0 14px currentColor;flex:none;}
+.verdict-summary{margin:6px 0 0;font-size:12.5px;line-height:1.55;color:#cbd5e1;}
+.advice-numbers{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.advice-num{font-size:11.5px;color:#dbeafe;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:5px 8px;border-radius:8px;}
+.advice-body{display:flex;flex-direction:column;gap:10px;}
+.advice-block h4{margin:0 0 5px;font-size:12px;font-weight:700;color:#e2e8f0;display:flex;align-items:center;gap:6px;}
+.advice-block h4 .count{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.12);color:#fff;}
+.advice-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;}
+.advice-list li{position:relative;padding-left:14px;font-size:12.5px;line-height:1.55;color:#e2e8f0;word-break:break-word;}
+.advice-list li::before{content:"";position:absolute;left:2px;top:7px;width:6px;height:6px;border-radius:50%;background:var(--dot,#94a3b8);}
+.advice-list.danger li::before{background:#f87171;}
+.advice-list.warn li::before{background:#fbbf24;}
+.advice-list.good li::before{background:#34d399;}
+.advice-actions{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px;font-size:12.5px;line-height:1.55;color:#e2e8f0;}
+.advice-actions li::marker{color:#93c5fd;font-weight:700;}
+.advice-foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+.advice-btn{flex:1;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.22);color:#fff;font-size:13px;}
+.advice-btn:hover{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.35);}
+.advice-btn.ghost{background:transparent;border-color:rgba(255,255,255,.18);color:#cbd5e1;}
+.advice-btn.ghost:hover{background:rgba(255,255,255,.1);}
+.advice-rule{margin:12px 0 0;font-size:10.5px;line-height:1.55;color:#94a3b8;border-top:1px solid rgba(255,255,255,.1);padding-top:10px;}
+.panel{border:1px solid var(--border);border-radius:16px;padding:16px;background:#fff;min-width:0;}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.panel-head h4{margin:0;font-size:14px;font-weight:700;}
+.legend{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);flex-wrap:wrap;}
+.legend .lg{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle;}
+.lg.pass{background:#10b981;}
+.lg.risk{background:#f59e0b;}
+.lg.fail{background:#ef4444;}
+.chart-svg{display:block;width:100%;height:auto;overflow:visible;}
+.subhead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:2px 0 8px;}
+.subhead h4{margin:0;font-size:14px;font-weight:700;}
+.subhead .muted{font-size:12px;color:var(--muted);}
+
+/* Tables */
+.table-wrap{margin-top:2px;}
+.data-table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;}
+.data-table th{text-align:left;font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.02em;padding:9px 10px;border-bottom:1px solid var(--border);white-space:nowrap;background:#fbfcfe;}
+.data-table th:first-child{border-radius:10px 0 0 10px;}
+.data-table th:last-child{border-radius:0 10px 10px 0;}
+.data-table td{padding:11px 10px;border-bottom:1px solid #eef2f7;vertical-align:middle;color:var(--text-2);}
+.data-table tbody tr:last-child td{border-bottom:none;}
+.data-table tbody tr:hover td{background:#fbfdff;}
+.cell-main strong{color:var(--text);font-weight:600;}
+.cell-main .badge{margin-left:6px;}
+.rate{font-weight:700;font-variant-numeric:tabular-nums;}
+.rate.pass{color:#047857;}
+.rate.risk{color:#b45309;}
+.rate.fail{color:#b91c1c;}
+.row-actions{display:flex;gap:2px;justify-content:flex-end;}
+.dep-chip{display:inline-block;font-size:11px;color:#475569;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:2px 6px;margin:1px 3px 1px 0;white-space:nowrap;}
+.risk-note{font-size:11.5px;color:var(--muted);line-height:1.6;margin:10px 0 0;}
+
+/* Board */
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);background:#f8fafc;border:1px solid var(--border);border-radius:999px;padding:6px 10px;}
+.pill strong{color:var(--text);font-variant-numeric:tabular-nums;}
+.pill.danger{background:#fef2f2;border-color:#fecaca;color:#b91c1c;}
+.pill.danger strong{color:#b91c1c;}
+.board-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;align-items:start;}
+.board-col{background:#f8fafc;border:1px solid var(--border);border-radius:14px;padding:10px;min-width:0;}
+.board-col-head{display:flex;align-items:center;gap:7px;padding:4px 4px 10px;}
+.col-dot{width:8px;height:8px;border-radius:50%;background:var(--stage-color);flex:none;}
+.board-col-head strong{font-size:13px;}
+.col-count{margin-left:auto;font-size:11px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:999px;padding:2px 8px;font-variant-numeric:tabular-nums;}
+.board-col-body{display:flex;flex-direction:column;gap:10px;}
+.col-empty{font-size:12px;color:var(--muted-2);text-align:center;padding:18px 8px;border:1px dashed #dbe2ec;border-radius:12px;}
+.req-card{background:#fff;border:1px solid var(--border);border-left:3px solid var(--stage-color);border-radius:12px;padding:12px;box-shadow:0 4px 12px -10px rgba(15,23,42,.25);}
+.req-top{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px;}
+.req-id{font-size:10.5px;color:var(--muted-2);font-family:ui-monospace,Consolas,monospace;}
+.req-card h4{margin:0 0 7px;font-size:14px;line-height:1.45;font-weight:600;word-break:break-word;}
+.req-meta{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px;}
+.meta-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--muted);background:#f8fafc;border:1px solid #eef2f7;border-radius:6px;padding:3px 6px;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+.req-due{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);margin-bottom:8px;}
+.req-due.overdue{color:#b91c1c;font-weight:600;}
+.req-actions{display:flex;align-items:center;gap:2px;border-top:1px dashed #eef2f7;padding-top:8px;margin-top:2px;}
+.req-actions .btn{margin-right:auto;}
+.done-mark{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;color:#047857;margin-right:auto;min-height:32px;}
+
+/* Data section */
+.banner{border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.55;display:flex;gap:9px;align-items:flex-start;margin-bottom:14px;}
+.banner-warn{background:#fffbeb;border:1px solid #fde68a;color:#92400e;}
+.banner-info{background:#eff6ff;border:1px solid #dbeafe;color:#1e40af;}
+.banner .ico{margin-top:2px;}
+.connection-note{font-size:12px;color:var(--muted);margin:0 0 12px;}
+.release-form{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;margin:0 0 14px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;background:var(--surface-soft);}
+.release-form .btn{min-width:120px;}
+.server-action .todo-check{visibility:hidden;}
+.agent-stale{opacity:.62;}
+.drawer-copy{display:flex;flex-direction:column;gap:10px;padding:6px 18px 18px;}
+.drawer-copy pre{white-space:pre-wrap;word-break:break-word;background:#0f172a;color:#e2e8f0;border-radius:12px;padding:12px;font-size:12px;}
+.detail-grid{display:grid;grid-template-columns:120px minmax(0,1fr);gap:8px 12px;font-size:13px;}
+.detail-grid dt{color:var(--muted);font-weight:600;}
+.detail-grid dd{margin:0;min-width:0;word-break:break-word;}
+.data-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px;}
+.data-stat{border:1px solid var(--border);border-radius:12px;padding:12px 14px;background:#fbfdff;min-width:0;}
+.data-stat span{display:block;font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:4px;}
+.data-stat strong{display:block;font-size:14px;font-weight:700;color:var(--text);overflow-wrap:anywhere;}
+.data-stat em{display:block;font-style:normal;font-size:11px;color:var(--muted);margin-top:3px;line-height:1.45;}
+.data-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.data-note{font-size:12px;color:var(--muted);line-height:1.65;margin:0;}
+
+/* Drawer */
+.drawer-backdrop{position:fixed;inset:0;z-index:80;background:rgba(15,23,42,.46);backdrop-filter:blur(2px);display:flex;justify-content:flex-end;animation:fadeIn .15s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.drawer{width:min(480px,100%);height:100%;background:#fff;box-shadow:-20px 0 50px -20px rgba(15,23,42,.45);display:flex;flex-direction:column;animation:slideIn .22s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom);overflow-y:auto;}
+@keyframes slideIn{from{transform:translateX(28px);opacity:.6;}to{transform:none;opacity:1;}}
+.drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:18px 18px 10px;position:sticky;top:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);z-index:2;}
+.drawer-kicker{font-size:10.5px;font-weight:700;letter-spacing:.12em;color:var(--accent);text-transform:uppercase;}
+.drawer-head h3{margin:4px 0 0;font-size:19px;font-weight:700;}
+.drawer-form{display:flex;flex-direction:column;gap:14px;padding:6px 18px 18px;flex:1;}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0;}
+.field.full{grid-column:1 / -1;}
+.field label{font-size:12.5px;font-weight:600;color:var(--text-2);}
+.field .hint{font-size:11px;color:var(--muted);line-height:1.4;}
+.drawer-foot{display:flex;gap:10px;justify-content:flex-end;margin-top:6px;padding-top:12px;border-top:1px solid var(--border);position:sticky;bottom:0;background:#fff;padding-bottom:4px;}
+.drawer-foot .btn{flex:1;}
+.drawer > .drawer-foot{padding-left:18px;padding-right:18px;margin-bottom:12px;}
+
+/* Toast & footer */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,16px);z-index:120;background:#0f172a;color:#fff;font-size:13px;font-weight:600;padding:11px 16px;border-radius:999px;box-shadow:0 16px 30px -12px rgba(15,23,42,.55);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:min(90vw,420px);text-align:center;line-height:1.45;}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+.app-footer{max-width:1180px;margin:0 auto;padding:0 20px calc(28px + env(safe-area-inset-bottom));color:var(--muted-2);font-size:12px;text-align:center;line-height:1.6;}
+.noscript{margin:16px;padding:14px;border-radius:12px;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;font-size:14px;text-align:center;}
+
+/* Responsive */
+@media (max-width:1020px){
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .data-stats{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .compat-grid{grid-template-columns:1fr;}
+  .board-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media (max-width:760px){
+  .page{padding:14px 14px calc(34px + env(safe-area-inset-bottom));gap:16px;}
+  .section-card{padding:16px;}
+  .quick-nav{padding:10px 14px 0;}
+  .header-inner{padding:10px 14px;}
+  .todo-form{grid-template-columns:1fr 1fr;}
+  .todo-form .input-wrap:first-child{grid-column:1 / -1;}
+  .todo-form .btn{grid-column:1 / -1;width:100%;}
+  .data-table,.data-table tbody,.data-table tr,.data-table td{display:block;width:100%;}
+  .data-table thead{display:none;}
+  .data-table tr{border:1px solid var(--border);border-radius:14px;padding:8px 12px;margin-bottom:10px;background:#fff;box-shadow:0 4px 12px -10px rgba(15,23,42,.2);}
+  .data-table tbody tr:hover td{background:transparent;}
+  .data-table td{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;border:none;text-align:right;font-size:13px;}
+  .data-table td::before{content:attr(data-label);flex:none;font-size:11.5px;font-weight:700;color:var(--muted);text-align:left;}
+  .data-table td.cell-main{padding-bottom:8px;margin-bottom:4px;border-bottom:1px dashed #eef2f7;}
+  .data-table td[data-label="操作"]{padding-top:4px;}
+  .data-table td[data-label="操作"] .row-actions{justify-content:flex-end;}
+}
+@media (max-width:600px){
+  .stat-grid,.data-stats,.board-grid{grid-template-columns:1fr;}
+  .form-grid{grid-template-columns:1fr;}
+  .field.full{grid-column:auto;}
+  .todo-form{grid-template-columns:1fr;}
+  .todo-form .input-wrap:first-child{grid-column:auto;}
+  .verdict-badge{font-size:20px;}
+}
+@media (max-width:560px){
+  .page{padding:12px 12px calc(30px + env(safe-area-inset-bottom));gap:14px;}
+  .section-card{padding:14px;border-radius:16px;}
+  .section-head h2{font-size:18px;}
+  .section-head > .btn{width:100%;}
+  .header-inner{padding:10px 12px;gap:8px;}
+  .brand-text h1{font-size:15.5px;}
+  .brand-text p .win-tag{display:none;}
+  .header-actions{width:100%;justify-content:flex-end;gap:8px;}
+  .header-actions .status-chip{display:none;}
+  .quick-nav{padding:10px 12px 0;}
+  .advice-panel{padding:15px;}
+  .verdict-row{gap:10px;}
+  .ring-wrap{width:84px;height:84px;}
+  .todo-item{flex-wrap:wrap;}
+  .todo-main{flex:1 1 calc(100% - 60px);}
+  .todo-actions{margin-left:54px;width:calc(100% - 54px);justify-content:flex-end;}
+  .toolbar-actions{width:100%;}
+  .toolbar-actions .btn{flex:1;}
+  .advice-foot .btn{flex:1 1 100%;}
+  .data-actions .btn{flex:1 1 calc(50% - 4px);}
+  .data-actions .btn-primary{flex-basis:100%;}
+  .app-footer{padding:0 12px 24px;}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important;}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+<noscript><div class="noscript">此工作台需要启用 JavaScript 才能运行，请在 Edge 或 Chrome 中开启 JavaScript 后刷新页面。</div></noscript>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark" id="brand-mark" aria-hidden="true"></div>
+      <div class="brand-text">
+        <h1>CrewMind 发布工作台</h1>
+        <p>Aries 协作投影 · 兼容测试 · 发布建议 <span class="win-tag" id="connection-tag">连接中…</span></p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <span id="storage-chip" class="status-chip ok"><span class="dot"></span>本机已保存</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="export-json" title="导出 JSON 备份">导出 JSON</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-action="import-json" title="导入 JSON 恢复">导入恢复</button>
+    </div>
+  </div>
+</header>
+
+<nav class="quick-nav" aria-label="页面导航">
+  <a href="#today-section">今日待办</a>
+  <a href="#module-agents">Agent 状态</a>
+  <a href="#module-compat">兼容测试</a>
+  <a href="#module-board">需求看板</a>
+  <a href="#module-components">组件库</a>
+  <a href="#data-section">数据备份</a>
+</nav>
+
+<main id="main" class="page">
+  <section id="today-section" aria-labelledby="today-title"></section>
+  <section id="module-agents" aria-labelledby="agents-title"></section>
+  <section id="module-compat" aria-labelledby="compat-title"></section>
+  <section id="module-board" aria-labelledby="board-title"></section>
+  <section id="module-components" aria-labelledby="components-title"></section>
+  <section id="data-section" aria-labelledby="data-title"></section>
+</main>
+
+<footer class="app-footer" id="app-footer">CrewMind 发布工作台 · 正在检测协调机连接…</footer>
+
+<div id="drawer-root"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<input type="file" id="import-file" accept=".json,application/json" hidden>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+ * 1. 常量与状态
+ * ============================================================ */
+const STORAGE_KEY = 'crewmind_release_workbench_v1';
+const STAGES = ['需求','开发','提测','上线'];
+const PRIORITIES = ['P0','P1','P2'];
+const BROWSERS = ['Edge','Chrome','Firefox','Safari','其他'];
+const TARGET_RATE = 95;
+const RED_RATE = 85;
+const STAGE_META = {
+  '需求': { color:'#64748b' },
+  '开发': { color:'#2563eb' },
+  '提测': { color:'#d97706' },
+  '上线': { color:'#059669' }
+};
+
+let state = null;
+let storageMode = 'memory';
+let storageWarned = false;
+let toastTimer = null;
+let uiState = { drawer: null, lastFocused: null };
+let serverActions = [];
+let workbenchRevision = 1;
+let eventSource = null;
+let snapshotTimer = null;
+let snapshotInFlight = false;
+let syncQueued = false;
+let pollTimer = null;
+let connection = {
+  connected: false,
+  ariesOk: false,
+  loading: true,
+  error: '',
+  project: null,
+  web: null,
+  agents: [],
+  version: '',
+  lastSync: null,
+  syncing: false,
+  sse: false,
+  readErrors: []
+};
+
+/* ============================================================
+ * 2. 通用工具
+ * ============================================================ */
+function pad2(n){ return String(n).padStart(2,'0'); }
+
+function todayStr(offset){
+  const d = new Date();
+  d.setHours(12,0,0,0);
+  if(typeof offset === 'number') d.setDate(d.getDate() + offset);
+  return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate());
+}
+
+function isValidDateStr(str){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str||''));
+  if(!m) return false;
+  const y = +m[1], mo = +m[2], da = +m[3];
+  const d = new Date(y, mo-1, da, 12);
+  return d.getFullYear() === y && d.getMonth() === mo-1 && d.getDate() === da;
+}
+
+function diffDays(fromStr, toStr){
+  const a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(fromStr||''));
+  const b = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(toStr||''));
+  if(!a || !b) return 0;
+  const da = new Date(+a[1], +a[2]-1, +a[3], 12).getTime();
+  const db = new Date(+b[1], +b[2]-1, +b[3], 12).getTime();
+  return Math.round((db - da) / 86400000);
+}
+
+function weekdayLabel(){
+  return ['星期日','星期一','星期二','星期三','星期四','星期五','星期六'][new Date().getDay()];
+}
+
+function nowIso(){ return new Date().toISOString(); }
+
+function formatDateTime(iso){
+  if(!iso) return '—';
+  const d = new Date(iso);
+  if(isNaN(d.getTime())) return '—';
+  return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+
+function uid(prefix){
+  return prefix + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7);
+}
+
+function esc(v){
+  return String(v === undefined || v === null ? '' : v).replace(/[&<>"']/g, function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+
+function truncate(str, max){
+  const s = String(str||'');
+  return s.length > max ? s.slice(0, max-1) + '…' : s;
+}
+
+function fmtRate(n){
+  const num = Number(n) || 0;
+  return (Number.isInteger(num) ? String(num) : num.toFixed(1)) + '%';
+}
+
+function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+/* ============================================================
+ * 3. 图标（内联 SVG，无外部依赖）
+ * ============================================================ */
+const ICONS = {
+  logo: '<circle cx="12" cy="5" r="2.4"/><circle cx="5" cy="18" r="2.4"/><circle cx="19" cy="18" r="2.4"/><path d="M12 7.4 6.6 15.8M12 7.4l5.4 8.4M7.4 18h9.2"/>',
+  download: '<path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/>',
+  upload: '<path d="M12 21V9m0 0 4 4m-4-4-4 4M4 5h16"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  check: '<path d="M5 12.5l4.2 4.2L19 7"/>',
+  edit: '<path d="M4 20h4l10.5-10.5a2.1 2.1 0 0 0-3-3L5 17v3zM13.5 6.5l3 3"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  alert: '<path d="M12 3 2.5 20h19L12 3zM12 9v5M12 17h.01"/>',
+  shield: '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3z"/><path d="M9 12l2.2 2.2L15 10.5"/>',
+  chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  board: '<rect x="3" y="4" width="5" height="16" rx="1"/><rect x="9.5" y="4" width="5" height="11" rx="1"/><rect x="16" y="4" width="5" height="14" rx="1"/>',
+  box: '<path d="M3 8l9-5 9 5v8l-9 5-9-5V8zM3 8l9 5 9-5M12 13v8"/>',
+  database: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
+  arrowRight: '<path d="M5 12h14m0 0-5-5m5 5-5 5"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>'
+};
+
+function icon(name, size){
+  const s = size || 18;
+  return '<svg class="ico" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICONS[name] || '') + '</svg>';
+}
+
+/* ============================================================
+ * 4. 数据层：示例数据、加载、保存、归一化
+ * ============================================================ */
+function sampleTodos(){
+  return [
+    { id:'s-todo-1', title:'修复 Edge 1366×768 下兼容测试表格横向溢出', dueDate: todayStr(-1), priority:'P0', done:false, carriedFrom:null, completedAt:null, sample:true, createdAt: nowIso() },
+    { id:'s-todo-2', title:'补测 Windows 10 + Firefox 147 的筛选与导出流程', dueDate: todayStr(0), priority:'P1', done:false, carriedFrom:null, completedAt:null, sample:true, createdAt: nowIso() },
+    { id:'s-todo-3', title:'评审招新报名表单的提测结果并更新需求看板', dueDate: todayStr(0), priority:'P1', done:false, carriedFrom:null, completedAt:null, sample:true, createdAt: nowIso() },
+    { id:'s-todo-4', title:'把兼容测试结论同步到 PR 与站会纪要', dueDate: todayStr(0), priority:'P2', done:false, carriedFrom:null, completedAt:null, sample:true, createdAt: nowIso() }
+  ];
+}
+
+function sampleRequirements(){
+  return [
+    { id:'s-req-1', title:'招新报名表单与校验', owner:'agent-codex', priority:'P0', stage:'上线', component:'CMForm', dueDate: todayStr(-1), sample:true },
+    { id:'s-req-2', title:'兼容测试结果面板', owner:'agent-claude', priority:'P0', stage:'上线', component:'CMTable', dueDate: todayStr(-2), sample:true },
+    { id:'s-req-3', title:'活动日程卡片', owner:'agent-dsh', priority:'P1', stage:'提测', component:'CMCard', dueDate: todayStr(1), sample:true },
+    { id:'s-req-4', title:'社团介绍首屏', owner:'agent-claude', priority:'P1', stage:'开发', component:'CMHero', dueDate: todayStr(3), sample:true },
+    { id:'s-req-5', title:'移动端适配与底部安全区', owner:'agent-dsh', priority:'P2', stage:'需求', component:'CMLayout', dueDate: todayStr(5), sample:true }
+  ];
+}
+
+function sampleTests(){
+  return [
+    { id:'s-test-1', device:'Windows 11 笔记本', browser:'Edge', version:'144', resolution:'1920×1080', passRate:98, defects:0, date: todayStr(-1), sample:true },
+    { id:'s-test-2', device:'Windows 11 台式机', browser:'Chrome', version:'144', resolution:'2560×1440', passRate:96, defects:0, date: todayStr(-1), sample:true },
+    { id:'s-test-3', device:'Windows 10 办公机', browser:'Firefox', version:'147', resolution:'1366×768', passRate:88, defects:1, date: todayStr(0), sample:true },
+    { id:'s-test-4', device:'Windows 10 办公机', browser:'Edge', version:'144', resolution:'1366×768', passRate:91, defects:1, date: todayStr(0), sample:true }
+  ];
+}
+
+function sampleComponents(){
+  return [
+    { id:'s-comp-1', name:'CMTable', version:'v2.4.1', deps:['CMVirtualList','CMFilterBar'], usage:86, changes:12, lastChange: todayStr(-4), sample:true },
+    { id:'s-comp-2', name:'CMForm', version:'v1.8.0', deps:['CMInput','CMSelect'], usage:72, changes:9, lastChange: todayStr(-1), sample:true },
+    { id:'s-comp-3', name:'CMModal', version:'v2.1.0', deps:['CMFocusTrap'], usage:41, changes:7, lastChange: todayStr(-7), sample:true },
+    { id:'s-comp-4', name:'CMCard', version:'v3.0.2', deps:['CMIcon'], usage:64, changes:4, lastChange: todayStr(-9), sample:true },
+    { id:'s-comp-5', name:'CMLayout', version:'v1.5.0', deps:[], usage:58, changes:2, lastChange: todayStr(-21), sample:true }
+  ];
+}
+
+function buildSampleState(){
+  return {
+    version: 1,
+    meta: { lastSaved: null, lastExportAt: null },
+    revision: 1,
+    release: { label: 'local-candidate', commit: '' },
+    todos: sampleTodos(),
+    requirements: sampleRequirements(),
+    tests: sampleTests(),
+    components: sampleComponents()
+  };
+}
+
+function emptyState(){
+  return {
+    version: 1,
+    meta: { lastSaved: null, lastExportAt: null },
+    revision: 1,
+    release: { label: 'local-candidate', commit: '' },
+    todos: [],
+    requirements: [],
+    tests: [],
+    components: []
+  };
+}
+
+function isValidState(obj){
+  return !!obj && typeof obj === 'object' && ['todos','requirements','tests','components'].some(function(k){ return Array.isArray(obj[k]); });
+}
+
+function toInt(v, fallback){
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) ? n : (fallback || 0);
+}
+
+function normalizeTodo(t){
+  if(!t || typeof t !== 'object') return null;
+  const title = String(t.title || '').trim();
+  if(!title) return null;
+  return {
+    id: String(t.id || uid('todo')),
+    title: title,
+    dueDate: isValidDateStr(t.dueDate) ? t.dueDate : todayStr(0),
+    priority: PRIORITIES.indexOf(t.priority) >= 0 ? t.priority : 'P1',
+    done: !!t.done,
+    carriedFrom: isValidDateStr(t.carriedFrom) ? t.carriedFrom : null,
+    completedAt: t.completedAt || null,
+    sample: !!t.sample,
+    createdAt: t.createdAt || nowIso()
+  };
+}
+
+function normalizeReq(r){
+  if(!r || typeof r !== 'object') return null;
+  const title = String(r.title || '').trim();
+  if(!title) return null;
+  const item = {
+    id: String(r.id || uid('req')),
+    title: title,
+    owner: String(r.owner || '未分配').trim() || '未分配',
+    priority: PRIORITIES.indexOf(r.priority) >= 0 ? r.priority : 'P1',
+    stage: STAGES.indexOf(r.stage) >= 0 ? r.stage : '需求',
+    component: String(r.component || '').trim(),
+    dueDate: isValidDateStr(r.dueDate) ? r.dueDate : (r.server ? '' : todayStr(0)),
+    sample: !!r.sample
+  };
+  if(r.server || r.ariesStatus){
+    item.server = true;
+    item.ariesStatus = String(r.ariesStatus || '');
+    item.ariesType = String(r.ariesType || 'task');
+    item.parent = String(r.parent || '');
+    item.body = String(r.body || '');
+    item.labels = Array.isArray(r.labels) ? r.labels.map(String) : [];
+    item.statusLabel = String(r.statusLabel || '');
+    item.claim = r.claim || null;
+    item.gates = Array.isArray(r.gates) ? r.gates : [];
+    item.acceptance_total = Number(r.acceptance_total) || 0;
+    item.acceptance_open = Number(r.acceptance_open) || 0;
+    item.dependencies = Array.isArray(r.dependencies) ? r.dependencies.map(String) : [];
+    item.handoff = r.handoff || null;
+    item.updated_at = r.updated_at || null;
+  }
+  return item;
+}
+
+function normalizeTest(t){
+  if(!t || typeof t !== 'object') return null;
+  const device = String(t.device || '').trim();
+  if(!device) return null;
+  let rate = Number(t.passRate);
+  if(!Number.isFinite(rate)) rate = 0;
+  rate = clamp(Math.round(rate * 10) / 10, 0, 100);
+  return {
+    id: String(t.id || uid('test')),
+    device: device,
+    browser: String(t.browser || '其他').trim() || '其他',
+    version: String(t.version || '').trim(),
+    resolution: String(t.resolution || '').trim() || '未知分辨率',
+    passRate: rate,
+    defects: clamp(toInt(t.defects, 0), 0, 999),
+    date: isValidDateStr(t.date) ? t.date : todayStr(0),
+    sample: !!t.sample,
+    release: String(t.release || '').trim(),
+    commit: String(t.commit || '').trim(),
+    blockerIssues: Array.isArray(t.blockerIssues) ? t.blockerIssues.map(String) : [],
+    evidenceUrl: String(t.evidenceUrl || '').trim(),
+    tester: String(t.tester || '').trim()
+  };
+}
+
+function normalizeComp(c){
+  if(!c || typeof c !== 'object') return null;
+  const name = String(c.name || '').trim();
+  if(!name) return null;
+  let deps = [];
+  if(Array.isArray(c.deps)) deps = c.deps.map(function(x){ return String(x || '').trim(); }).filter(Boolean);
+  return {
+    id: String(c.id || uid('comp')),
+    name: name,
+    version: String(c.version || 'v1.0.0').trim() || 'v1.0.0',
+    deps: deps,
+    usage: clamp(toInt(c.usage, 0), 0, 99999),
+    changes: clamp(toInt(c.changes, 0), 0, 9999),
+    lastChange: isValidDateStr(c.lastChange) ? c.lastChange : todayStr(0),
+    sample: !!c.sample
+  };
+}
+
+function normalizeState(raw){
+  const meta = (raw && typeof raw.meta === 'object' && raw.meta) ? raw.meta : {};
+  const release = (raw && typeof raw.release === 'object' && raw.release) ? raw.release : {};
+  return {
+    version: 1,
+    meta: { lastSaved: meta.lastSaved || null, lastExportAt: meta.lastExportAt || null },
+    revision: Math.max(1, toInt(raw.revision, 1)),
+    release: {
+      label: String(release.label || 'local-candidate').trim() || 'local-candidate',
+      commit: String(release.commit || '').trim()
+    },
+    todos: (Array.isArray(raw.todos) ? raw.todos : []).map(normalizeTodo).filter(Boolean),
+    requirements: (Array.isArray(raw.requirements) ? raw.requirements : []).map(normalizeReq).filter(Boolean),
+    tests: (Array.isArray(raw.tests) ? raw.tests : []).map(normalizeTest).filter(Boolean),
+    components: (Array.isArray(raw.components) ? raw.components : []).map(normalizeComp).filter(Boolean)
+  };
+}
+
+function detectStorage(){
+  try{
+    const k = '__crewmind_workbench_test__';
+    localStorage.setItem(k, '1');
+    localStorage.removeItem(k);
+    return 'local';
+  }catch(e){
+    return 'memory';
+  }
+}
+
+function saveState(){
+  if(!state.meta) state.meta = {};
+  state.meta.lastSaved = nowIso();
+  if(storageMode === 'local'){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }catch(e){
+      storageMode = 'memory';
+      if(!storageWarned){
+        storageWarned = true;
+        setTimeout(function(){ toast('本机存储不可用，已切换为内存模式，请及时导出 JSON'); }, 0);
+      }
+    }
+  }
+  return storageMode === 'local';
+}
+
+function loadState(){
+  let raw = null;
+  if(storageMode === 'local'){
+    try{ raw = localStorage.getItem(STORAGE_KEY); }catch(e){ storageMode = 'memory'; }
+  }
+  let parsed = null;
+  if(raw){
+    try{
+      const obj = JSON.parse(raw);
+      if(isValidState(obj)) parsed = normalizeState(obj);
+    }catch(e){ parsed = null; }
+  }
+  if(parsed){
+    state = parsed;
+  }else{
+    state = buildSampleState();
+    saveState();
+  }
+}
+
+function rolloverTodos(){
+  const today = todayStr(0);
+  let changed = false;
+  state.todos.forEach(function(t){
+    if(!t.done && t.dueDate && t.dueDate < today){
+      if(!t.carriedFrom) t.carriedFrom = t.dueDate;
+      t.dueDate = today;
+      changed = true;
+    }
+  });
+  return changed;
+}
+
+function commit(message, scope){
+  saveState();
+  refreshAll();
+  if(connection.connected && scope === 'workbench'){
+    syncWorkbench(message);
+    return;
+  }
+  if(message) toast(message);
+}
+
+function applySnapshot(snapshot){
+  if(!snapshot || typeof snapshot !== 'object') return;
+  connection.connected = true;
+  connection.ariesOk = !!(snapshot.aries && snapshot.aries.ok);
+  connection.error = connection.ariesOk ? '' : String((snapshot.aries && snapshot.aries.error) || 'Aries 暂时不可用');
+  connection.readErrors = (snapshot.aries && snapshot.aries.read_errors) || [];
+  connection.project = snapshot.project || null;
+  connection.web = snapshot.web || null;
+  connection.agents = Array.isArray(snapshot.agents) ? snapshot.agents : [];
+  connection.version = snapshot.snapshot_version || '';
+  connection.lastSync = snapshot.generated_at || nowIso();
+  serverActions = (Array.isArray(snapshot.serverActions) ? snapshot.serverActions : []).map(function(a){
+    return {
+      id: String(a.id || ''),
+      title: String(a.title || '待人类处理'),
+      dueDate: isValidDateStr(a.dueDate) ? a.dueDate : todayStr(0),
+      priority: PRIORITIES.indexOf(a.priority) >= 0 ? a.priority : 'P1',
+      done: false,
+      carriedFrom: null,
+      completedAt: null,
+      sample: false,
+      createdAt: a.createdAt || nowIso(),
+      server: true,
+      source: a.source || 'aries',
+      gateId: a.gateId || '',
+      issueId: a.issueId || '',
+      command: a.command || ''
+    };
+  });
+  state.requirements = (Array.isArray(snapshot.requirements) ? snapshot.requirements : []).map(normalizeReq).filter(Boolean);
+  const wb = snapshot.workbench || {};
+  if(!connection.syncing){
+    workbenchRevision = Math.max(1, toInt(wb.revision, 1));
+    state.revision = workbenchRevision;
+    const rel = wb.release || {};
+    state.release = {
+      label: String(rel.label || 'current').trim() || 'current',
+      commit: String(rel.commit || '').trim()
+    };
+    state.tests = (Array.isArray(wb.tests) ? wb.tests : []).map(normalizeTest).filter(Boolean);
+    state.components = (Array.isArray(wb.components) ? wb.components : []).map(normalizeComp).filter(Boolean);
+    state.meta.lastSaved = wb.updated_at || nowIso();
+  }
+  connection.loading = false;
+  saveState();
+  refreshAll();
+}
+
+async function fetchSnapshot(){
+  if(location.protocol === 'file:' || snapshotInFlight) return;
+  snapshotInFlight = true;
+  try{
+    const response = await fetch('/api/snapshot', { cache:'no-store', credentials:'same-origin' });
+    if(!response.ok) throw new Error('HTTP ' + response.status);
+    const snapshot = await response.json();
+    applySnapshot(snapshot);
+  }catch(err){
+    connection.loading = false;
+    if(!connection.connected){
+      connection.error = err && err.message ? err.message : '协调机不可用';
+    }else{
+      connection.ariesOk = false;
+      connection.error = '实时连接中断；下一次刷新会自动重试';
+    }
+    refreshAll();
+  }finally{
+    snapshotInFlight = false;
+  }
+}
+
+function scheduleSnapshotRefresh(){
+  clearTimeout(snapshotTimer);
+  snapshotTimer = setTimeout(fetchSnapshot, 120);
+}
+
+function connectEvents(){
+  if(location.protocol === 'file:' || typeof EventSource === 'undefined' || eventSource) return;
+  eventSource = new EventSource('/api/events');
+  eventSource.onopen = function(){
+    connection.sse = true;
+    connection.loading = false;
+    if(!connection.connected) scheduleSnapshotRefresh();
+    renderHeader();
+  };
+  eventSource.onerror = function(){ connection.sse = false; renderHeader(); };
+  eventSource.addEventListener('snapshot', function(){ scheduleSnapshotRefresh(); });
+}
+
+async function syncWorkbench(message){
+  if(!connection.connected){
+    if(message) toast(message);
+    return;
+  }
+  if(connection.syncing){
+    syncQueued = true;
+    return;
+  }
+  connection.syncing = true;
+  renderHeader();
+  let reloadAfter = false;
+  try{
+    const response = await fetch('/api/workbench', {
+      method:'PUT',
+      credentials:'same-origin',
+      headers:{ 'Content-Type':'application/json', 'X-CrewMind-Action':'workbench-save' },
+      body:JSON.stringify({
+        revision: workbenchRevision,
+        release: state.release,
+        tests: state.tests,
+        components: state.components
+      })
+    });
+    const document = await response.json().catch(function(){ return {}; });
+    if(!response.ok){
+      if(response.status === 409){
+        reloadAfter = true;
+        throw new Error('工作台数据已在别处更新，正在重新加载');
+      }
+      throw new Error((document.error && document.error.message) || ('保存失败：HTTP ' + response.status));
+    }
+    const wb = document.workbench || {};
+    workbenchRevision = Math.max(1, toInt(wb.revision, workbenchRevision + 1));
+    state.revision = workbenchRevision;
+    state.release = wb.release || state.release;
+    state.tests = (Array.isArray(wb.tests) ? wb.tests : state.tests).map(normalizeTest).filter(Boolean);
+    state.components = (Array.isArray(wb.components) ? wb.components : state.components).map(normalizeComp).filter(Boolean);
+    state.meta.lastSaved = wb.updated_at || nowIso();
+    connection.lastSync = state.meta.lastSaved;
+    saveState();
+    if(message) toast(message);
+  }catch(err){
+    toast(err && err.message ? err.message : '保存工作台数据失败');
+  }finally{
+    connection.syncing = false;
+    refreshAll();
+    if(reloadAfter){
+      syncQueued = false;
+      await fetchSnapshot();
+    }else if(syncQueued){
+      syncQueued = false;
+      setTimeout(function(){ syncWorkbench('已保存工作台数据'); }, 60);
+    }
+  }
+}
+
+function isConnectedView(){
+  return connection.connected && connection.ariesOk;
+}
+
+function allTodoItems(){
+  return state.todos.concat(connection.connected ? serverActions : []);
+}
+
+/* ============================================================
+ * 5. 计算层：统计、风险、上线建议
+ * ============================================================ */
+function computeTodoSummary(){
+  const localItems = state.todos;
+  const items = allTodoItems();
+  const localPending = localItems.filter(function(t){ return !t.done; }).length;
+  const serverPending = connection.connected ? serverActions.length : 0;
+  const pending = localPending + serverPending;
+  const overdue = items.filter(function(t){ return !t.done && t.carriedFrom; }).length;
+  const done = localItems.filter(function(t){ return t.done; }).length;
+  return { total: items.length, pending: pending, localPending: localPending, serverPending: serverPending, done: done, overdue: overdue };
+}
+
+function currentReleaseLabel(){
+  return state.release && state.release.label ? state.release.label : '';
+}
+
+function releaseTests(){
+  const label = currentReleaseLabel();
+  if(!label) return state.tests.slice();
+  return state.tests.filter(function(t){ return !t.release || t.release === label; });
+}
+
+function testStatus(t){
+  if(t.passRate < RED_RATE) return { key:'fail', label:'未通过' };
+  if(t.passRate < TARGET_RATE || t.defects > 0) return { key:'risk', label:'有风险' };
+  return { key:'pass', label:'通过' };
+}
+
+function computeTestStats(){
+  const list = releaseTests();
+  if(!list.length){
+    return { count:0, avg:0, min:0, lowest:null, totalDefects:0, pass:0, risk:0, fail:0, browsers:[] };
+  }
+  let sum = 0, min = Infinity, lowest = null, totalDefects = 0, pass = 0, risk = 0, fail = 0;
+  const browserSet = {};
+  list.forEach(function(t){
+    const st = testStatus(t);
+    sum += t.passRate;
+    totalDefects += t.defects;
+    browserSet[t.browser] = true;
+    if(t.passRate < min){ min = t.passRate; lowest = t; }
+    if(st.key === 'pass') pass++;
+    else if(st.key === 'risk') risk++;
+    else fail++;
+  });
+  return {
+    count: list.length,
+    avg: Math.round((sum / list.length) * 10) / 10,
+    min: min,
+    lowest: lowest,
+    totalDefects: totalDefects,
+    pass: pass, risk: risk, fail: fail,
+    browsers: Object.keys(browserSet)
+  };
+}
+
+function computeComponentRisk(c){
+  const depCount = Array.isArray(c.deps) ? c.deps.length : 0;
+  const score = c.changes * 3 + depCount * 2 + Math.round(c.usage / 10);
+  let level = 'low', label = '低风险';
+  if(score >= 40){ level = 'high'; label = '高风险'; }
+  else if(score >= 25){ level = 'mid'; label = '中风险'; }
+  return { score: score, level: level, label: label, depCount: depCount };
+}
+
+function computeComponentStats(){
+  const list = state.components;
+  let usage = 0, changes = 0, high = 0, mid = 0, low = 0;
+  list.forEach(function(c){
+    const r = computeComponentRisk(c);
+    usage += c.usage;
+    changes += c.changes;
+    if(r.level === 'high') high++;
+    else if(r.level === 'mid') mid++;
+    else low++;
+  });
+  const sortedByChanges = list.slice().sort(function(a,b){ return b.changes - a.changes || b.usage - a.usage; });
+  return {
+    count: list.length, usage: usage, changes: changes,
+    high: high, mid: mid, low: low,
+    top: sortedByChanges.slice(0, 5),
+    topChanger: sortedByChanges[0] || null
+  };
+}
+
+function computeBoardStats(){
+  const counts = { '需求':0, '开发':0, '提测':0, '上线':0 };
+  let p0Open = 0, p1Open = 0;
+  state.requirements.forEach(function(r){
+    if(counts[r.stage] !== undefined) counts[r.stage]++;
+    if(r.priority === 'P0' && r.stage !== '上线') p0Open++;
+    if(r.priority === 'P1' && r.stage !== '上线') p1Open++;
+  });
+  return { counts: counts, total: state.requirements.length, done: counts['上线'], p0Open: p0Open, p1Open: p1Open };
+}
+
+function envName(t){
+  return t.device + ' · ' + t.browser + ' ' + t.version + '（' + t.resolution + '）';
+}
+
+function computeAdvice(){
+  const tests = releaseTests().slice().sort(function(a,b){ return a.passRate - b.passRate || b.defects - a.defects; });
+  const stats = computeTestStats();
+  const p0Open = state.requirements.filter(function(r){ return r.priority === 'P0' && r.stage !== '上线'; });
+  const p1Open = state.requirements.filter(function(r){ return r.priority === 'P1' && r.stage !== '上线'; });
+  const missingBrowsers = ['Edge','Chrome','Firefox'].filter(function(b){ return stats.browsers.indexOf(b) < 0; });
+  const critical = [], warnings = [], positives = [], actions = [];
+  let level = 'info', title = '数据不足', summary = '';
+
+  if(!tests.length){
+    level = 'info';
+    title = '数据不足';
+    summary = '还没有兼容测试记录，先录入至少一条 Windows 环境结果。';
+    actions.push('打开「兼容测试」录入机型/系统、浏览器、分辨率、通过率与阻塞缺陷。');
+    actions.push('建议覆盖 Windows 11 / Windows 10 上的 Edge、Chrome、Firefox 后再生成建议。');
+  }else{
+    const ariesUnavailable = connection.connected && !connection.ariesOk;
+    const hardFail = ariesUnavailable || stats.min < RED_RATE || tests.some(function(t){ return t.defects >= 2; }) || p0Open.length > 0;
+    const softRisk = stats.min < TARGET_RATE || stats.totalDefects > 0 || p1Open.length > 0 || stats.count < 3 || missingBrowsers.length > 0;
+
+    if(hardFail){
+      level = 'danger'; title = '暂缓上线';
+      summary = '存在阻塞级问题，当前版本不建议发布。';
+    }else if(softRisk){
+      level = 'warn'; title = '有条件上线';
+      summary = '核心链路可用，但仍有风险项需要处理，建议先灰度再全量。';
+    }else{
+      level = 'ok'; title = '建议上线';
+      summary = '所有测试环境达到 95% 通过率，且无阻塞缺陷与未完成 P0/P1 需求。';
+    }
+
+    if(ariesUnavailable){
+      critical.push('Aries 当前不可用，无法确认 P0/P1 需求和审批状态：恢复协调节点连接后再发布。');
+    }
+
+    tests.filter(function(t){ return t.passRate < RED_RATE; }).forEach(function(t){
+      critical.push(envName(t) + ' 通过率 ' + fmtRate(t.passRate) + '，低于红线 ' + RED_RATE + '%：先修复阻断问题并回归。');
+    });
+    tests.filter(function(t){ return t.defects >= 2; }).forEach(function(t){
+      critical.push(envName(t) + ' 仍有 ' + t.defects + ' 个阻塞缺陷（≥2）：必须清零后重新测试。');
+    });
+    p0Open.forEach(function(r){
+      critical.push('P0 需求《' + r.title + '》仍在「' + r.stage + '」阶段：推进到「上线」前不建议发布。');
+    });
+
+    tests.filter(function(t){ return t.passRate >= RED_RATE && t.defects < 2 && (t.passRate < TARGET_RATE || t.defects > 0); }).forEach(function(t){
+      const parts = [];
+      if(t.passRate < TARGET_RATE) parts.push('通过率 ' + fmtRate(t.passRate) + '，低于目标线 ' + TARGET_RATE + '%');
+      if(t.defects > 0) parts.push('阻塞缺陷 ' + t.defects + ' 个');
+      warnings.push(envName(t) + ' ' + parts.join('，') + '：建议修复并回归后再全量。');
+    });
+    p1Open.forEach(function(r){
+      warnings.push('P1 需求《' + r.title + '》仍在「' + r.stage + '」阶段：上线前完成，或确认可延后。');
+    });
+    if(missingBrowsers.length){
+      warnings.push('尚未覆盖 ' + missingBrowsers.join('、') + ' 浏览器：Windows 主流浏览器覆盖不完整，建议补测。');
+    }
+    if(stats.count < 3){
+      warnings.push('当前仅覆盖 ' + stats.count + ' 个环境，样本偏少：建议至少覆盖 3 个 Windows 环境（含 1366×768）。');
+    }
+
+    if(!missingBrowsers.length) positives.push('Edge / Chrome / Firefox 三类主流浏览器均已覆盖。');
+    if(!p0Open.length) positives.push('P0 需求已全部上线。');
+    if(stats.min >= TARGET_RATE && stats.totalDefects === 0) positives.push('所有测试环境通过率 ≥ 95%，阻塞缺陷为 0。');
+
+    if(level === 'danger'){
+      actions.push('暂缓全量发布：先解决上方阻塞项，再重新录入回归结果并生成建议。');
+      actions.push('优先处理最低通过率环境：' + envName(stats.lowest) + '，确认布局、交互与导出流程可用。');
+      actions.push('P0 需求全部进入「上线」后再触发发布评审。');
+    }else if(level === 'warn'){
+      actions.push('先小范围灰度：建议 10% 用户、观察 24 小时错误率、崩溃率与核心转化。');
+      actions.push('优先修复最低通过率环境：' + envName(stats.lowest) + '，将阻塞缺陷回归清零。');
+      actions.push('保留上一版本构建产物与功能开关 crewmind_release_v2，异常时 5 分钟内回退。');
+      actions.push('灰度无异常后再逐步放量至全量，并同步更新需求看板。');
+    }else if(level === 'ok'){
+      actions.push('按计划发布：先灰度 10% 观察 24 小时，再逐步放量至全量。');
+      actions.push('保留上一版本构建产物与回滚开关，发布后持续监控错误率。');
+      actions.push('同步更新需求看板，把本次上线需求归档。');
+    }
+  }
+
+  const levelColor = level === 'ok' ? '#34d399' : level === 'warn' ? '#fbbf24' : level === 'danger' ? '#f87171' : '#94a3b8';
+  return {
+    level: level, title: title, summary: summary, levelColor: levelColor,
+    stats: stats, critical: critical, warnings: warnings, positives: positives, actions: actions,
+    generatedAt: formatDateTime(nowIso())
+  };
+}
+
+function buildAdviceText(advice){
+  const lines = [];
+  lines.push('【CrewMind 上线建议】' + advice.generatedAt);
+  lines.push('发布候选：' + (currentReleaseLabel() || '未设置') + (state.release && state.release.commit ? ' @ ' + state.release.commit : ''));
+  if(connection.connected) lines.push('任务来源：Aries（只读投影）');
+  lines.push('结论：' + advice.title);
+  if(advice.stats.count){
+    lines.push('综合通过率：' + fmtRate(advice.stats.avg) + ' ｜ 最低通过率：' + fmtRate(advice.stats.min) + '（' + envName(advice.stats.lowest) + '）');
+    lines.push('阻塞缺陷：' + advice.stats.totalDefects + ' 个 ｜ 测试环境：' + advice.stats.count + ' 个');
+  }else{
+    lines.push('测试数据：0 条');
+  }
+  lines.push('');
+  if(advice.critical.length){
+    lines.push('阻塞项：');
+    advice.critical.forEach(function(s, i){ lines.push((i+1) + '. ' + s); });
+    lines.push('');
+  }
+  if(advice.warnings.length){
+    lines.push('风险项：');
+    advice.warnings.forEach(function(s, i){ lines.push((i+1) + '. ' + s); });
+    lines.push('');
+  }
+  if(advice.positives.length){
+    lines.push('通过项：');
+    advice.positives.forEach(function(s){ lines.push('- ' + s); });
+    lines.push('');
+  }
+  lines.push('建议动作：');
+  advice.actions.forEach(function(s, i){ lines.push((i+1) + '. ' + s); });
+  lines.push('');
+  lines.push('判定规则：任一环境 <85%、阻塞缺陷 ≥2 或 P0 未上线 → 暂缓；任一环境 <95%、存在缺陷或 P1 未上线 → 有条件；全部 ≥95% 且无阻塞项 → 建议上线。');
+  return lines.join('\n');
+}
+
+/* ============================================================
+ * 6. 渲染层：每个 renderXxx 只负责自己的区域，互不调用
+ * ============================================================ */
+function renderHeader(){
+  const mark = document.getElementById('brand-mark');
+  if(mark) mark.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS.logo + '</svg>';
+  const chip = document.getElementById('storage-chip');
+  const tag = document.getElementById('connection-tag');
+  const footer = document.getElementById('app-footer');
+  if(connection.connected){
+    const project = connection.project && connection.project.name ? connection.project.name : 'Aries 项目';
+    if(tag) tag.textContent = '协调机已连接';
+    if(chip){
+      if(connection.syncing){
+        chip.className = 'status-chip warn';
+        chip.innerHTML = '<span class="dot"></span>正在保存工作台…';
+      }else if(connection.ariesOk){
+        chip.className = 'status-chip ok';
+        chip.innerHTML = '<span class="dot"></span>Aries 实时连接';
+      }else{
+        chip.className = 'status-chip warn';
+        chip.innerHTML = '<span class="dot"></span>Aries 离线 · 工作台仍可用';
+      }
+      chip.title = '项目：' + project + (connection.lastSync ? ' · 最近同步：' + formatDateTime(connection.lastSync) : '');
+    }
+    if(footer){
+      footer.textContent = 'CrewMind 发布工作台 · 协调机 ' + project + ' · 任务只读来自 Aries，工作台数据保存在协调机';
+    }
+  }else{
+    if(tag) tag.textContent = connection.loading ? '连接中…' : '本机离线模式';
+    if(chip){
+      if(storageMode === 'local'){
+        chip.className = 'status-chip ok';
+        chip.innerHTML = '<span class="dot"></span>本机已保存';
+        chip.title = state.meta && state.meta.lastSaved ? '最近保存：' + formatDateTime(state.meta.lastSaved) : '保存于本机浏览器';
+      }else{
+        chip.className = 'status-chip warn';
+        chip.innerHTML = '<span class="dot"></span>内存模式 · 请导出备份';
+        chip.title = '当前浏览器不允许本地存储，关闭页面前请导出 JSON';
+      }
+    }
+    if(footer){
+      footer.textContent = 'CrewMind 发布工作台 · 本机离线模式 · 未连接到协调机 BFF';
+    }
+  }
+}
+
+function renderAgents(){
+  const root = document.getElementById('module-agents');
+  if(!root) return;
+  if(!connection.connected){
+    root.innerHTML = '<div class="card section-card">' +
+      '<div class="section-head"><div class="section-title-wrap"><div class="icon-tile accent">' + icon('user', 22) + '</div>' +
+      '<div><h2 id="agents-title">Agent 协作状态</h2><p class="section-sub">连接协调机后读取 Aries session、Harness 和当前任务租约</p></div></div>' +
+      '<span class="badge badge-muted">离线</span></div>' +
+      '<div class="banner banner-info">' + icon('user', 18) + '<div>当前页面以本机离线模式运行。通过协调机的 HTTPS 地址打开后，这里会显示成员机 Agent 的实时活动。</div></div>' +
+    '</div>';
+    return;
+  }
+  const nowMs = Date.parse(connection.lastSync || nowIso());
+  const rows = connection.agents.length ? connection.agents.map(function(a){
+    const seen = Date.parse(a.last_seen || a.started || '');
+    const active = Number.isFinite(seen) && Number.isFinite(nowMs) && (nowMs - seen) <= 120000;
+    const claims = Array.isArray(a.claims) && a.claims.length ? a.claims.map(function(id){ return '<span class="badge badge-ok">' + esc(id) + '</span>'; }).join(' ') : '<span class="muted">无</span>';
+    return '<tr class="' + (active ? '' : 'agent-stale') + '">' +
+      '<td data-label="Principal" class="cell-main"><strong>' + esc(a.principal || '—') + '</strong></td>' +
+      '<td data-label="Harness"><span class="badge badge-muted">' + esc(a.harness || 'cli') + '</span></td>' +
+      '<td data-label="会话"><code>' + esc(truncate(a.session || '—', 24)) + '</code></td>' +
+      '<td data-label="持有的任务">' + claims + '</td>' +
+      '<td data-label="最近活动">' + esc(a.last_seen ? formatDateTime(a.last_seen) : '—') + '</td>' +
+      '<td data-label="状态"><span class="badge badge-' + (active ? 'ok' : 'muted') + '">' + (active ? '活跃' : '近期无活动') + '</span></td>' +
+    '</tr>';
+  }).join('') : '<tr><td colspan="6"><div class="empty"><p>最近两小时内没有 Agent 会话。</p></div></td></tr>';
+  const claimed = connection.agents.reduce(function(sum, a){ return sum + (Array.isArray(a.claims) ? a.claims.length : 0); }, 0);
+  root.innerHTML = '<div class="card section-card">' +
+    '<div class="section-head"><div class="section-title-wrap"><div class="icon-tile accent">' + icon('user', 22) + '</div>' +
+      '<div><h2 id="agents-title">Agent 协作状态</h2><p class="section-sub">来自 Aries who：principal、Harness、session、认领任务和最近活动</p></div></div>' +
+      '<span class="badge badge-' + (connection.ariesOk ? 'ok' : 'warn') + '">' + (connection.ariesOk ? '实时投影' : 'Aries 离线') + '</span></div>' +
+    (connection.error && !connection.ariesOk ? '<div class="banner banner-warn">' + icon('alert', 18) + '<div>' + esc(connection.error) + '</div></div>' : '') +
+    '<div class="pill-row"><span class="pill">会话 <strong>' + connection.agents.length + '</strong></span><span class="pill">当前认领 <strong>' + claimed + '</strong></span><span class="pill">同步方式 <strong>' + (connection.sse ? 'SSE 实时推送' : '定时刷新') + '</strong></span></div>' +
+    '<div class="table-wrap"><table class="data-table"><thead><tr><th>Principal</th><th>Harness</th><th>Session</th><th>持有的任务</th><th>最近活动</th><th>状态</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+  '</div>';
+}
+
+function renderToday(){
+  const root = document.getElementById('today-section');
+  if(!root) return;
+  const today = todayStr(0);
+  const prioOrder = { P0:0, P1:1, P2:2 };
+  const list = allTodoItems().slice().sort(function(a,b){
+    if(a.done !== b.done) return a.done ? 1 : -1;
+    const ao = a.carriedFrom ? 0 : 1, bo = b.carriedFrom ? 0 : 1;
+    if(ao !== bo) return ao - bo;
+    if(prioOrder[a.priority] !== prioOrder[b.priority]) return prioOrder[a.priority] - prioOrder[b.priority];
+    return String(a.dueDate).localeCompare(String(b.dueDate));
+  });
+  const sum = computeTodoSummary();
+
+  const rows = list.length ? list.map(function(t){
+    const od = (!t.done && t.carriedFrom) ? Math.max(1, diffDays(t.carriedFrom, today)) : 0;
+    const check = t.server ? '<span class="todo-check" aria-hidden="true">' + icon('shield', 17) + '</span>' :
+      '<button type="button" class="todo-check ' + (t.done ? 'checked' : '') + '" data-action="toggle-todo" data-id="' + esc(t.id) + '" aria-label="' + (t.done ? '恢复待办' : '标记完成') + '" aria-pressed="' + (t.done ? 'true' : 'false') + '">' + (t.done ? icon('check', 18) : '') + '</button>';
+    const actions = t.server ?
+      (t.command ? '<button type="button" class="btn btn-sm btn-soft" data-action="copy-todo-command" data-id="' + esc(t.id) + '">' + icon('copy', 15) + ' 复制处理命令</button>' : '') :
+      ('<button type="button" class="btn btn-sm ' + (t.done ? 'btn-ghost' : 'btn-soft') + '" data-action="toggle-todo" data-id="' + esc(t.id) + '">' + (t.done ? '恢复' : '完成') + '</button>' +
+        '<button type="button" class="icon-btn danger" data-action="delete-todo" data-id="' + esc(t.id) + '" aria-label="删除待办" title="删除待办">' + icon('trash', 17) + '</button>');
+    return '<div class="todo-item ' + (t.done ? 'is-done ' : '') + (od ? 'is-overdue' : '') + (t.server ? 'server-action' : '') + '">' +
+      check +
+      '<div class="todo-main">' +
+        '<div class="todo-title">' + esc(t.title) + '</div>' +
+        '<div class="todo-tags">' +
+          '<span class="badge badge-' + t.priority.toLowerCase() + '">' + t.priority + '</span>' +
+          (t.server ? '<span class="badge badge-info">Aries · 人类动作</span>' : '') +
+          (od ? '<span class="badge badge-danger">' + icon('alert', 12) + ' 逾期 ' + od + ' 天 · 已顺延至今日</span>' : '') +
+          '<span class="todo-date">' + icon('calendar', 13) + ' ' + esc(t.dueDate) + '</span>' +
+          (t.sample ? '<span class="badge badge-muted">示例</span>' : '') +
+        '</div>' +
+      '</div>' +
+      '<div class="todo-actions">' + actions + '</div>' +
+    '</div>';
+  }).join('') : '<div class="empty"><div class="empty-ico">' + icon('check', 24) + '</div><p>今天还没有待办。添加一条，或先看看下方兼容测试给出的上线建议。</p></div>';
+
+  const toolbar = list.length ? '<div class="list-toolbar"><span class="hint-inline">' + (sum.pending ? '还有 ' + sum.pending + ' 件事没处理' + (sum.serverPending ? '（' + sum.serverPending + ' 项来自 Aries 人类 gate）' : '') : '待办已全部完成') + '</span><div class="toolbar-actions">' +
+    (sum.localPending ? '<button type="button" class="btn btn-sm btn-soft" data-action="complete-all">' + icon('check', 16) + ' 完成本机待办</button>' : '') +
+    (sum.done ? '<button type="button" class="btn btn-sm btn-ghost" data-action="clear-done-todos">清除已完成</button>' : '') +
+    '</div></div>' : '';
+
+  root.innerHTML = '<div class="card section-card today-card">' +
+    '<div class="section-head">' +
+      '<div class="section-title-wrap">' +
+        '<div class="icon-tile accent">' + icon('calendar', 22) + '</div>' +
+        '<div><h2 id="today-title">今日待办与人类动作</h2><p class="section-sub">' + today + ' · ' + weekdayLabel() + ' · 协调机连接后合并 Aries gate / 落地动作与本机待办</p></div>' +
+      '</div>' +
+      '<div class="today-summary">' +
+        '<span class="stat-chip"><strong>' + sum.pending + '</strong> 待处理</span>' +
+        '<span class="stat-chip ' + (sum.overdue ? 'danger' : '') + '"><strong>' + sum.overdue + '</strong> 逾期</span>' +
+        '<span class="stat-chip"><strong>' + sum.done + '</strong> 已完成</span>' +
+      '</div>' +
+    '</div>' +
+    toolbar +
+    '<div class="todo-list">' + rows + '</div>' +
+    '<form class="todo-form" data-form="todo" autocomplete="off">' +
+      '<div class="input-wrap"><label class="sr-only" for="todo-title">待办内容</label><input id="todo-title" name="title" type="text" maxlength="80" placeholder="添加今日待办，例如：回归 Edge 1366×768 表格溢出" required></div>' +
+      '<div class="input-wrap"><label class="sr-only" for="todo-priority">优先级</label><select id="todo-priority" name="priority" aria-label="优先级"><option value="P0">P0 紧急</option><option value="P1" selected>P1 重要</option><option value="P2">P2 一般</option></select></div>' +
+      '<div class="input-wrap"><label class="sr-only" for="todo-date">截止日期</label><input id="todo-date" name="dueDate" type="date" value="' + today + '" required></div>' +
+      '<button type="submit" class="btn btn-primary">' + icon('plus', 18) + ' 添加待办</button>' +
+    '</form>' +
+  '</div>';
+}
+
+function buildRingSvg(percent, color){
+  const r = 40;
+  const c = 2 * Math.PI * r;
+  const pct = clamp(Number(percent) || 0, 0, 100);
+  const offset = c * (1 - pct / 100);
+  return '<svg viewBox="0 0 100 100" width="100%" height="100%" role="img" aria-label="综合通过率 ' + fmtRate(pct) + '">' +
+    '<circle cx="50" cy="50" r="' + r + '" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="9"/>' +
+    '<circle cx="50" cy="50" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="9" stroke-linecap="round" stroke-dasharray="' + c.toFixed(2) + '" stroke-dashoffset="' + offset.toFixed(2) + '" transform="rotate(-90 50 50)"/>' +
+    '<text x="50" y="50" text-anchor="middle" dominant-baseline="central" font-size="19" font-weight="700" fill="#ffffff">' + fmtRate(pct) + '</text>' +
+    '<text x="50" y="67" text-anchor="middle" dominant-baseline="central" font-size="7.5" fill="#cbd5e1">综合通过率</text>' +
+  '</svg>';
+}
+
+function buildTestChartSvg(tests){
+  const rows = tests.slice().sort(function(a,b){ return a.passRate - b.passRate || b.defects - a.defects; });
+  if(!rows.length){
+    return '<svg class="chart-svg" viewBox="0 0 640 140" role="img" aria-label="暂无兼容测试数据">' +
+      '<rect x="1" y="1" width="638" height="138" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>' +
+      '<text x="320" y="66" text-anchor="middle" font-size="14" fill="#64748b">还没有测试数据</text>' +
+      '<text x="320" y="88" text-anchor="middle" font-size="12" fill="#94a3b8">点击右上角「录入测试」添加第一条结果</text>' +
+    '</svg>';
+  }
+  const W = 640, padTop = 34, rowH = 54, H = padTop + rows.length * rowH + 8;
+  const barX = 196, barW = 340, right = 628;
+  const targetX = barX + barW * TARGET_RATE / 100;
+  let s = '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="各环境兼容测试通过率条形图">';
+  s += '<line x1="' + targetX.toFixed(1) + '" y1="24" x2="' + targetX.toFixed(1) + '" y2="' + (H - 8) + '" stroke="#f59e0b" stroke-width="1" stroke-dasharray="4 4" opacity=".7"/>';
+  s += '<text x="' + (targetX + 4).toFixed(1) + '" y="18" font-size="11" fill="#b45309">目标线 95%</text>';
+  rows.forEach(function(t, i){
+    const y = padTop + i * rowH;
+    const st = testStatus(t);
+    const color = st.key === 'pass' ? '#10b981' : st.key === 'risk' ? '#f59e0b' : '#ef4444';
+    const pct = clamp(t.passRate, 0, 100);
+    const w = Math.max(4, barW * pct / 100);
+    const label = truncate(t.browser + ' ' + t.version, 16);
+    const sub = truncate(t.device + ' · ' + t.resolution, 22);
+    s += '<text x="12" y="' + (y + 18) + '" font-size="13" font-weight="600" fill="#0f172a">' + esc(label) + '</text>';
+    s += '<text x="12" y="' + (y + 34) + '" font-size="11" fill="#64748b">' + esc(sub) + '</text>';
+    s += '<rect x="' + barX + '" y="' + (y + 12) + '" width="' + barW + '" height="16" rx="8" fill="#eef2f7"/>';
+    s += '<rect x="' + barX + '" y="' + (y + 12) + '" width="' + w.toFixed(1) + '" height="16" rx="8" fill="' + color + '"/>';
+    s += '<text x="' + right + '" y="' + (y + 25) + '" text-anchor="end" font-size="13" font-weight="700" fill="' + color + '">' + fmtRate(t.passRate) + '</text>';
+  });
+  s += '</svg>';
+  return s;
+}
+
+function renderCompat(){
+  const root = document.getElementById('module-compat');
+  if(!root) return;
+  const stats = computeTestStats();
+  const advice = computeAdvice();
+  const tests = releaseTests();
+
+  const avgClass = !stats.count ? '' : stats.avg >= TARGET_RATE ? 'ok' : stats.avg >= RED_RATE ? 'warn' : 'danger';
+  const minClass = !stats.count ? '' : stats.min >= TARGET_RATE ? 'ok' : stats.min >= RED_RATE ? 'warn' : 'danger';
+  const defClass = stats.totalDefects === 0 ? 'ok' : stats.totalDefects >= 2 ? 'danger' : 'warn';
+
+  const listHtml = advice.critical.length ? '<div class="advice-block"><h4>阻塞项 <span class="count">' + advice.critical.length + '</span></h4><ul class="advice-list danger">' + advice.critical.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' : '';
+  const warnHtml = advice.warnings.length ? '<div class="advice-block"><h4>风险项 <span class="count">' + advice.warnings.length + '</span></h4><ul class="advice-list warn">' + advice.warnings.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' : '';
+  const goodHtml = advice.positives.length ? '<div class="advice-block"><h4>通过项 <span class="count">' + advice.positives.length + '</span></h4><ul class="advice-list good">' + advice.positives.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' : '';
+
+  const tableRows = tests.length ? tests.map(function(t){
+    const st = testStatus(t);
+    return '<tr>' +
+      '<td data-label="机型 / 系统" class="cell-main"><strong>' + esc(t.device) + '</strong>' + (t.sample ? '<span class="badge badge-muted">示例</span>' : '') + '</td>' +
+      '<td data-label="发布候选">' + (t.release ? '<span class="badge badge-' + (t.release === currentReleaseLabel() ? 'ok' : 'muted') + '">' + esc(t.release) + '</span>' : '<span class="muted">未标记</span>') + '</td>' +
+      '<td data-label="浏览器">' + esc(t.browser) + ' ' + esc(t.version) + '</td>' +
+      '<td data-label="分辨率">' + esc(t.resolution) + '</td>' +
+      '<td data-label="通过率"><span class="rate ' + st.key + '">' + fmtRate(t.passRate) + '</span></td>' +
+      '<td data-label="阻塞缺陷">' + t.defects + ' 个</td>' +
+      '<td data-label="状态"><span class="badge badge-' + st.key + '">' + st.label + '</span></td>' +
+      '<td data-label="测试日期">' + esc(t.date) + '</td>' +
+      '<td data-label="操作"><div class="row-actions">' +
+        '<button type="button" class="icon-btn" data-action="edit-test" data-id="' + esc(t.id) + '" aria-label="编辑测试记录" title="编辑">' + icon('edit', 17) + '</button>' +
+        '<button type="button" class="icon-btn danger" data-action="delete-test" data-id="' + esc(t.id) + '" aria-label="删除测试记录" title="删除">' + icon('trash', 17) + '</button>' +
+      '</div></td>' +
+    '</tr>';
+  }).join('') : '';
+
+  const tableBlock = tests.length ? '<div class="table-wrap"><table class="data-table"><thead><tr><th>机型 / 系统</th><th>发布候选</th><th>浏览器</th><th>分辨率</th><th>通过率</th><th>阻塞缺陷</th><th>状态</th><th>测试日期</th><th style="text-align:right">操作</th></tr></thead><tbody>' + tableRows + '</tbody></table></div>' :
+    '<div class="empty"><div class="empty-ico">' + icon('chart', 24) + '</div><p>还没有兼容测试记录。录入 Windows 机型和浏览器结果后，会自动生成上线建议。</p></div>';
+
+  root.innerHTML = '<div class="card section-card">' +
+    '<div class="section-head">' +
+      '<div class="section-title-wrap">' +
+        '<div class="icon-tile blue">' + icon('chart', 22) + '</div>' +
+        '<div><h2 id="compat-title">兼容测试 <span class="title-tag">上线建议引擎</span></h2><p class="section-sub">只统计当前发布候选的 Windows 机型 / 浏览器结果；任务状态来自 Aries</p></div>' +
+      '</div>' +
+      '<button type="button" class="btn btn-primary" data-action="open-test">' + icon('plus', 18) + ' 录入测试</button>' +
+    '</div>' +
+
+    '<form class="todo-form release-form" data-form="release" autocomplete="off">' +
+      '<div class="input-wrap"><label class="sr-only" for="release-label">当前发布候选</label><input id="release-label" name="label" type="text" maxlength="80" placeholder="发布候选，例如 v2.0.0-rc1" value="' + esc(currentReleaseLabel()) + '" required></div>' +
+      '<div class="input-wrap"><label class="sr-only" for="release-commit">Git commit</label><input id="release-commit" name="commit" type="text" maxlength="64" placeholder="Git commit 或 tag（可选）" value="' + esc(state.release && state.release.commit ? state.release.commit : '') + '"></div>' +
+      '<button type="submit" class="btn btn-soft">' + icon('shield', 17) + ' 设为当前候选</button>' +
+    '</form>' +
+
+    '<div class="stat-grid">' +
+      '<div class="stat-tile"><span class="stat-label">综合通过率</span><strong class="stat-value ' + avgClass + '">' + (stats.count ? fmtRate(stats.avg) : '—') + '</strong><span class="stat-foot">' + (stats.count ? '目标线 ' + TARGET_RATE + '%，红线 ' + RED_RATE + '%' : '等待录入测试结果') + '</span></div>' +
+      '<div class="stat-tile"><span class="stat-label">最低通过率</span><strong class="stat-value ' + minClass + '">' + (stats.count ? fmtRate(stats.min) : '—') + '</strong><span class="stat-foot">' + (stats.lowest ? esc(stats.lowest.browser + ' ' + stats.lowest.version + ' · ' + stats.lowest.device) : '尚无环境数据') + '</span></div>' +
+      '<div class="stat-tile"><span class="stat-label">阻塞缺陷</span><strong class="stat-value ' + defClass + '">' + stats.totalDefects + '</strong><span class="stat-foot">' + (stats.totalDefects ? '需回归验证并清零' : '当前无阻塞缺陷') + '</span></div>' +
+      '<div class="stat-tile"><span class="stat-label">覆盖环境</span><strong class="stat-value">' + stats.count + '</strong><span class="stat-foot">' + (stats.count ? '浏览器：' + esc(stats.browsers.join(' / ')) : '建议覆盖 Edge / Chrome / Firefox') + '</span></div>' +
+    '</div>' +
+
+    '<div class="compat-grid">' +
+      '<aside class="advice-panel" style="--level-color:' + advice.levelColor + '" aria-label="上线建议">' +
+        '<div class="advice-top"><div><span class="advice-kicker">RELEASE ADVISORY</span><h3>上线建议</h3></div><span class="advice-time">' + advice.generatedAt + '</span></div>' +
+        '<div class="verdict-row">' +
+          '<div class="ring-wrap">' + buildRingSvg(stats.count ? stats.avg : 0, advice.levelColor) + '</div>' +
+          '<div class="verdict-main"><div class="verdict-badge"><span class="signal"></span>' + advice.title + '</div><p class="verdict-summary">' + esc(advice.summary) + '</p></div>' +
+        '</div>' +
+        '<div class="advice-numbers">' +
+          '<span class="advice-num">综合 ' + (stats.count ? fmtRate(stats.avg) : '—') + '</span>' +
+          '<span class="advice-num">最低 ' + (stats.count ? fmtRate(stats.min) : '—') + '</span>' +
+          '<span class="advice-num">缺陷 ' + stats.totalDefects + ' 个</span>' +
+          '<span class="advice-num">环境 ' + stats.count + ' 个</span>' +
+        '</div>' +
+        '<div class="advice-body">' + listHtml + warnHtml + goodHtml +
+          '<div class="advice-block"><h4>建议动作</h4><ol class="advice-actions">' + advice.actions.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>' +
+        '</div>' +
+        '<div class="advice-foot">' +
+          '<button type="button" class="btn advice-btn" data-action="copy-advice">' + icon('copy', 16) + ' 复制上线建议</button>' +
+          '<button type="button" class="btn advice-btn ghost" data-action="download-advice">' + icon('download', 16) + ' 下载 TXT</button>' +
+        '</div>' +
+        '<p class="advice-rule">判定规则：Aries 离线、任一当前候选环境 &lt;85%、阻塞缺陷 ≥2 或 P0 未上线 → 暂缓；任一环境 &lt;95%、存在缺陷或 P1 未上线 → 有条件；全部 ≥95% 且无阻塞项 → 建议上线。</p>' +
+      '</aside>' +
+      '<div class="panel chart-panel">' +
+        '<div class="panel-head"><h4>各环境通过率</h4><span class="legend"><span><i class="lg pass"></i>通过</span><span><i class="lg risk"></i>有风险</span><span><i class="lg fail"></i>未通过</span></span></div>' +
+        buildTestChartSvg(tests) +
+      '</div>' +
+    '</div>' +
+
+    '<div class="subhead"><h4>测试记录</h4><span class="muted">' + (tests.length ? '共 ' + tests.length + ' 条 · 通过 ' + stats.pass + ' / 风险 ' + stats.risk + ' / 未通过 ' + stats.fail : '暂无记录') + '</span></div>' +
+    tableBlock +
+  '</div>';
+}
+
+function renderBoard(){
+  const root = document.getElementById('module-board');
+  if(!root) return;
+  const today = todayStr(0);
+  const bs = computeBoardStats();
+  const prioOrder = { P0:0, P1:1, P2:2 };
+  const serverView = connection.connected && connection.ariesOk;
+
+  const columns = STAGES.map(function(stage){
+    const items = state.requirements.filter(function(r){ return r.stage === stage; }).sort(function(a,b){
+      return prioOrder[a.priority] - prioOrder[b.priority] || String(a.dueDate).localeCompare(String(b.dueDate));
+    });
+    const cards = items.length ? items.map(function(r){
+      const serverTask = r.server || r.ariesStatus;
+      const overdue = !!(r.dueDate && r.stage !== '上线' && r.dueDate < today);
+      const metaColor = STAGE_META[r.stage].color;
+      const actions = serverTask ?
+        '<button type="button" class="btn btn-sm btn-soft" data-action="view-req" data-id="' + esc(r.id) + '">' + icon('folder', 15) + ' 查看详情</button>' :
+        ((STAGES.indexOf(r.stage) < STAGES.length - 1 ? '<button type="button" class="btn btn-sm btn-soft" data-action="advance-req" data-id="' + esc(r.id) + '">推进到' + STAGES[STAGES.indexOf(r.stage) + 1] + ' ' + icon('arrowRight', 14) + '</button>' : '<span class="done-mark">' + icon('shield', 15) + ' 已上线</span>') +
+        '<button type="button" class="icon-btn" data-action="edit-req" data-id="' + esc(r.id) + '" aria-label="编辑需求" title="编辑">' + icon('edit', 17) + '</button>' +
+        '<button type="button" class="icon-btn danger" data-action="delete-req" data-id="' + esc(r.id) + '" aria-label="删除需求" title="删除">' + icon('trash', 17) + '</button>');
+      const acceptance = serverTask && r.acceptance_total ? '<span class="meta-chip">' + icon('check', 12) + ' 验收 ' + Math.max(0, r.acceptance_total - r.acceptance_open) + '/' + r.acceptance_total + '</span>' : '';
+      const gateChip = serverTask && Array.isArray(r.gates) && r.gates.length ? '<span class="meta-chip">' + icon('shield', 12) + ' gate ' + r.gates.length + '</span>' : '';
+      return '<article class="req-card" style="--stage-color:' + metaColor + '">' +
+        '<div class="req-top"><span class="badge badge-' + r.priority.toLowerCase() + '">' + r.priority + '</span>' + (serverTask && r.ariesType ? '<span class="badge badge-muted">' + esc(r.ariesType) + '</span>' : '') + '<span class="req-id">' + esc(r.id.replace(/^s-/, '')) + '</span></div>' +
+        '<h4>' + esc(r.title) + '</h4>' +
+        '<div class="req-meta">' +
+          (serverTask && r.statusLabel ? '<span class="meta-chip">' + esc(r.statusLabel) + '</span>' : '') +
+          (r.component ? '<span class="meta-chip">' + icon('box', 12) + ' ' + esc(r.component) + '</span>' : '') +
+          '<span class="meta-chip">' + icon('user', 12) + ' ' + esc(r.owner) + '</span>' +
+          acceptance + gateChip +
+          (r.sample ? '<span class="badge badge-muted">示例</span>' : '') +
+        '</div>' +
+        '<div class="req-due ' + (overdue ? 'overdue' : '') + '">' + icon('calendar', 13) + (r.dueDate ? ' 截止 ' + esc(r.dueDate) + (overdue ? ' · 已逾期' : '') : ' 未设置截止日期') + '</div>' +
+        '<div class="req-actions">' + actions + '</div>' +
+      '</article>';
+    }).join('') : '<div class="col-empty">暂无需求</div>';
+    return '<div class="board-col">' +
+      '<div class="board-col-head" style="--stage-color:' + STAGE_META[stage].color + '"><span class="col-dot"></span><strong>' + stage + '</strong><span class="col-count">' + items.length + '</span></div>' +
+      '<div class="board-col-body">' + cards + '</div>' +
+    '</div>';
+  }).join('');
+
+  const boardBody = bs.total ? '<div class="board-grid">' + columns + '</div>' :
+    '<div class="empty"><div class="empty-ico">' + icon('board', 24) + '</div><p>' + (connection.connected ? 'Aries 项目里还没有任务。请在人类终端执行 crewmind request 录入需求。' : '还没有需求。新建一条需求，按「需求 → 开发 → 提测 → 上线」推进。') + '</p></div>';
+
+  const createButton = connection.connected && connection.ariesOk ?
+    '<button type="button" class="btn btn-primary" data-action="copy-create-request">' + icon('copy', 18) + ' 复制建需求命令</button>' :
+    '<button type="button" class="btn btn-primary" data-action="open-req">' + icon('plus', 18) + ' 新建需求</button>';
+
+  root.innerHTML = '<div class="card section-card">' +
+    '<div class="section-head">' +
+      '<div class="section-title-wrap">' +
+        '<div class="icon-tile violet">' + icon('board', 22) + '</div>' +
+        '<div><h2 id="board-title">需求看板 <span class="title-tag">' + (connection.connected ? 'Aries 只读投影' : '本机离线') + '</span></h2><p class="section-sub">' + (connection.connected ? '任务、认领、依赖、验收和 gate 来自 Aries；网页不会修改任务状态' : '需求 → 开发 → 提测 → 上线，P0 未上线会直接阻塞上线建议') + '</p></div>' +
+      '</div>' +
+      createButton +
+    '</div>' +
+    (connection.connected && !connection.ariesOk ? '<div class="banner banner-warn">' + icon('alert', 18) + '<div>Aries 当前离线，下面保留的是最近一次同步快照，不能据此确认当前是否可发布。</div></div>' : '') +
+    '<div class="pill-row">' +
+      '<span class="pill">共 <strong>' + bs.total + '</strong> 条</span>' +
+      '<span class="pill">已上线 <strong>' + bs.done + '</strong></span>' +
+      '<span class="pill ' + (bs.p0Open ? 'danger' : '') + '">P0 未上线 <strong>' + bs.p0Open + '</strong></span>' +
+      '<span class="pill">P1 未上线 <strong>' + bs.p1Open + '</strong></span>' +
+    '</div>' +
+    boardBody +
+  '</div>';
+}
+
+function buildComponentChartSvg(top){
+  if(!top.length){
+    return '<svg class="chart-svg" viewBox="0 0 640 120" role="img" aria-label="暂无组件数据">' +
+      '<rect x="1" y="1" width="638" height="118" rx="12" fill="#f8fafc" stroke="#e2e8f0"/>' +
+      '<text x="320" y="64" text-anchor="middle" font-size="13" fill="#64748b">还没有组件数据，点击「新增组件」开始记录</text>' +
+    '</svg>';
+  }
+  const max = Math.max.apply(null, top.map(function(c){ return c.changes; }).concat([1]));
+  const W = 640, padTop = 16, rowH = 48, H = padTop + top.length * rowH + 6;
+  const barX = 160, barW = 380, right = 628;
+  let s = '<svg class="chart-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="组件变更次数排行">';
+  top.forEach(function(c, i){
+    const y = padTop + i * rowH;
+    const r = computeComponentRisk(c);
+    const color = r.level === 'high' ? '#ef4444' : r.level === 'mid' ? '#f59e0b' : '#3b82f6';
+    const w = Math.max(6, barW * c.changes / max);
+    s += '<text x="12" y="' + (y + 22) + '" font-size="13" font-weight="600" fill="#0f172a">' + esc(truncate(c.name, 14)) + '</text>';
+    s += '<text x="12" y="' + (y + 38) + '" font-size="11" fill="#64748b">' + esc(c.version) + ' · ' + r.label + '</text>';
+    s += '<rect x="' + barX + '" y="' + (y + 12) + '" width="' + barW + '" height="14" rx="7" fill="#eef2f7"/>';
+    s += '<rect x="' + barX + '" y="' + (y + 12) + '" width="' + w.toFixed(1) + '" height="14" rx="7" fill="' + color + '"/>';
+    s += '<text x="' + right + '" y="' + (y + 24) + '" text-anchor="end" font-size="13" font-weight="700" fill="#0f172a">' + c.changes + ' 次</text>';
+  });
+  s += '</svg>';
+  return s;
+}
+
+function renderComponents(){
+  const root = document.getElementById('module-components');
+  if(!root) return;
+  const cs = computeComponentStats();
+  const components = state.components.slice().sort(function(a,b){
+    const ra = computeComponentRisk(a), rb = computeComponentRisk(b);
+    return rb.score - ra.score || b.changes - a.changes;
+  });
+
+  const rows = components.length ? components.map(function(c){
+    const r = computeComponentRisk(c);
+    const badge = r.level === 'high' ? 'danger' : r.level === 'mid' ? 'warn' : 'ok';
+    const deps = c.deps.length ? c.deps.map(function(d){ return '<span class="dep-chip">' + esc(d) + '</span>'; }).join('') : '<span class="muted">无</span>';
+    return '<tr>' +
+      '<td data-label="组件" class="cell-main"><strong>' + esc(c.name) + '</strong>' + (c.sample ? '<span class="badge badge-muted">示例</span>' : '') + '</td>' +
+      '<td data-label="版本">' + esc(c.version) + '</td>' +
+      '<td data-label="依赖">' + deps + '</td>' +
+      '<td data-label="使用频次">' + c.usage + '</td>' +
+      '<td data-label="变更次数">' + c.changes + ' 次</td>' +
+      '<td data-label="最近变更">' + esc(c.lastChange) + '</td>' +
+      '<td data-label="重构风险"><span class="badge badge-' + badge + '">' + r.label + ' · ' + r.score + ' 分</span></td>' +
+      '<td data-label="操作"><div class="row-actions">' +
+        '<button type="button" class="icon-btn" data-action="edit-comp" data-id="' + esc(c.id) + '" aria-label="编辑组件" title="编辑">' + icon('edit', 17) + '</button>' +
+        '<button type="button" class="icon-btn danger" data-action="delete-comp" data-id="' + esc(c.id) + '" aria-label="删除组件" title="删除">' + icon('trash', 17) + '</button>' +
+      '</div></td>' +
+    '</tr>';
+  }).join('') : '';
+
+  const tableBlock = components.length ? '<div class="table-wrap"><table class="data-table"><thead><tr><th>组件</th><th>版本</th><th>依赖</th><th>使用频次</th><th>变更次数</th><th>最近变更</th><th>重构风险</th><th style="text-align:right">操作</th></tr></thead><tbody>' + rows + '</tbody></table></div>' :
+    '<div class="empty"><div class="empty-ico">' + icon('box', 24) + '</div><p>还没有组件记录。新增组件后，会自动统计变更次数并标出重构风险。</p></div>';
+
+  root.innerHTML = '<div class="card section-card">' +
+    '<div class="section-head">' +
+      '<div class="section-title-wrap">' +
+        '<div class="icon-tile green">' + icon('box', 22) + '</div>' +
+        '<div><h2 id="components-title">组件库</h2><p class="section-sub">' + (connection.connected ? '工作台组件记录保存在协调机 BFF；不改变 Aries 任务模型' : '记录组件版本、依赖、使用频次与变更，自动找出改动最多、最该优先重构的组件') + '</p></div>' +
+      '</div>' +
+      '<button type="button" class="btn btn-primary" data-action="open-comp">' + icon('plus', 18) + ' 新增组件</button>' +
+    '</div>' +
+    '<div class="stat-grid">' +
+      '<div class="stat-tile"><span class="stat-label">组件总数</span><strong class="stat-value">' + cs.count + '</strong><span class="stat-foot">覆盖依赖 ' + components.reduce(function(n,c){ return n + c.deps.length; }, 0) + ' 项</span></div>' +
+      '<div class="stat-tile"><span class="stat-label">总使用频次</span><strong class="stat-value">' + cs.usage + '</strong><span class="stat-foot">全站引用次数合计</span></div>' +
+      '<div class="stat-tile"><span class="stat-label">高风险组件</span><strong class="stat-value ' + (cs.high ? 'danger' : 'ok') + '">' + cs.high + '</strong><span class="stat-foot">中风险 ' + cs.mid + ' 个 · 低风险 ' + cs.low + ' 个</span></div>' +
+      '<div class="stat-tile"><span class="stat-label">变更最多</span><strong class="stat-value" style="font-size:19px">' + (cs.topChanger ? esc(cs.topChanger.name) : '—') + '</strong><span class="stat-foot">' + (cs.topChanger ? '累计变更 ' + cs.topChanger.changes + ' 次' : '暂无变更记录') + '</span></div>' +
+    '</div>' +
+    '<div class="panel"><div class="panel-head"><h4>变更次数 Top 5</h4><span class="legend"><span><i class="lg fail"></i>高风险</span><span><i class="lg risk"></i>中风险</span><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#3b82f6;margin-right:4px;vertical-align:middle"></span>低风险</span></div>' + buildComponentChartSvg(cs.top) + '</div>' +
+    '<div class="subhead" style="margin-top:16px"><h4>组件清单</h4><span class="muted">' + (components.length ? '共 ' + components.length + ' 个组件' : '暂无组件') + '</span></div>' +
+    tableBlock +
+    '<p class="risk-note">风险评分 = 变更次数 × 3 + 依赖数量 × 2 + 使用频次 ÷ 10；≥ 40 为高风险，≥ 25 为中风险。分数越高越建议优先安排重构与回归测试。</p>' +
+  '</div>';
+}
+
+function renderDataSection(){
+  const root = document.getElementById('data-section');
+  if(!root) return;
+  const counts = {
+    todos: state.todos.length,
+    requirements: state.requirements.length,
+    tests: state.tests.length,
+    components: state.components.length
+  };
+  const total = counts.todos + counts.requirements + counts.tests + counts.components;
+  const sampleCount = state.todos.filter(function(x){ return x.sample; }).length +
+    (connection.connected ? 0 : state.requirements.filter(function(x){ return x.sample; }).length) +
+    state.tests.filter(function(x){ return x.sample; }).length +
+    state.components.filter(function(x){ return x.sample; }).length;
+  const lastExport = state.meta && state.meta.lastExportAt ? formatDateTime(state.meta.lastExportAt) : '尚未导出';
+
+  const reminder = connection.connected ?
+    '<div class="banner banner-info">' + icon('shield', 18) + '<div>任务、认领、审批和依赖只读来自 Aries；兼容测试、组件库与发布候选由协调机 BFF 持久化。浏览器 localStorage 仅保留离线回退副本。</div></div>' :
+    (total >= 30 ? '<div class="banner banner-warn">' + icon('alert', 18) + '<div>备份提醒：当前共有 ' + total + ' 条记录（已达到 30 条），建议立刻导出 JSON 备份，避免浏览器清理数据造成丢失。</div></div>' :
+      '<div class="banner banner-info">' + icon('shield', 18) + '<div>数据只保存在当前电脑的浏览器中，不会上传网络。建议每满 30 条记录导出一次 JSON；换电脑或重装系统前请先导出，再用「导入恢复」迁移。</div></div>');
+
+  const modeText = connection.connected ? '协调机 BFF' : (storageMode === 'local' ? '本机浏览器' : '内存模式');
+  const modeFoot = connection.connected ? 'Aries 只读投影 · workbench.json 持久化' : (storageMode === 'local' ? 'localStorage · 关闭页面不丢失' : '请关闭前导出 JSON，否则数据会丢失');
+
+  root.innerHTML = '<div class="card section-card">' +
+    '<div class="section-head">' +
+      '<div class="section-title-wrap">' +
+        '<div class="icon-tile accent">' + icon('database', 22) + '</div>' +
+        '<div><h2 id="data-title">数据与备份</h2><p class="section-sub">' + (connection.connected ? '协调机是工作台数据源；JSON 导出可以作为发布快照或离线备份' : '导出 JSON / 导入恢复，换电脑、换浏览器都能带着数据走') + '</p></div>' +
+      '</div>' +
+      '<span class="badge badge-' + (connection.connected ? 'ok' : (storageMode === 'local' ? 'ok' : 'warn')) + '">' + (connection.connected ? '协调机已连接' : (storageMode === 'local' ? '本地离线可用' : '内存模式')) + '</span>' +
+    '</div>' +
+    reminder +
+    '<div class="data-stats">' +
+      '<div class="data-stat"><span>存储方式</span><strong>' + modeText + '</strong><em>' + modeFoot + '</em></div>' +
+      '<div class="data-stat"><span>记录总数</span><strong>' + total + ' 条</strong><em>待办 ' + counts.todos + ' · 需求 ' + counts.requirements + ' · 测试 ' + counts.tests + ' · 组件 ' + counts.components + '</em></div>' +
+      '<div class="data-stat"><span>最近保存</span><strong>' + (state.meta && state.meta.lastSaved ? formatDateTime(state.meta.lastSaved) : '—') + '</strong><em>' + (connection.connected ? '工作台修改同步到协调机' : '每次修改自动保存') + '</em></div>' +
+      '<div class="data-stat"><span>上次导出</span><strong>' + lastExport + '</strong><em>' + (sampleCount ? '当前含 ' + sampleCount + ' 条示例数据' : '当前没有示例数据') + '</em></div>' +
+    '</div>' +
+    '<div class="data-actions">' +
+      '<button type="button" class="btn btn-primary" data-action="export-json">' + icon('download', 18) + ' 导出 JSON 备份</button>' +
+      '<button type="button" class="btn" data-action="import-json">' + icon('upload', 18) + ' 导入恢复</button>' +
+      '<button type="button" class="btn" data-action="restore-samples">' + icon('refresh', 18) + ' 重载示例</button>' +
+      '<button type="button" class="btn" data-action="clear-samples"' + (sampleCount ? '' : ' disabled style="opacity:.5;cursor:not-allowed"') + '>' + icon('trash', 18) + ' 清空示例</button>' +
+      '<button type="button" class="btn btn-danger" data-action="clear-all">' + icon('trash', 18) + (connection.connected ? ' 清空工作台数据' : ' 清空全部') + '</button>' +
+    '</div>' +
+    '<p class="data-note">' + (connection.connected ? '连接模式下，导入只会更新本机待办、兼容测试、组件库和发布候选；Aries 任务、依赖、claim 与 gate 不会被覆盖。' : '导出文件为纯 JSON 文本，包含待办、需求、兼容测试、组件库与备份时间。导入时会先校验格式并二次确认覆盖，不会自动上传到任何服务器。') + '</p>' +
+  '</div>';
+}
+
+/* ============================================================
+ * 7. 抽屉表单（同页，不做管理后台）
+ * ============================================================ */
+function openDrawer(type, id){
+  uiState.lastFocused = document.activeElement;
+  uiState.drawer = { type: type, id: id || null };
+  renderDrawer();
+}
+
+function closeDrawer(restoreFocus){
+  if(!uiState.drawer) return;
+  uiState.drawer = null;
+  renderDrawer();
+  if(restoreFocus !== false && uiState.lastFocused && typeof uiState.lastFocused.focus === 'function'){
+    try{ uiState.lastFocused.focus(); }catch(e){}
+  }
+  uiState.lastFocused = null;
+}
+
+function renderDrawer(){
+  const root = document.getElementById('drawer-root');
+  if(!root) return;
+  if(!uiState.drawer){
+    root.innerHTML = '';
+    document.body.classList.remove('drawer-open');
+    return;
+  }
+  const type = uiState.drawer.type;
+  const id = uiState.drawer.id;
+  let title = '', kicker = '', fields = '', formType = type;
+
+  if(type === 'req' && id){
+    const serverReq = state.requirements.filter(function(x){ return x.id === id && x.server; })[0];
+    if(serverReq){
+      const command = requestCommand(serverReq);
+      const claims = serverReq.claim ? (serverReq.claim.by + ' · ' + serverReq.claim.session + ' · 至 ' + formatDateTime(serverReq.claim.expires_at)) : '未认领';
+      const gates = Array.isArray(serverReq.gates) && serverReq.gates.length ? serverReq.gates.map(function(g){ return g.title || g.id; }).join('；') : '无开放 gate';
+      const deps = Array.isArray(serverReq.dependencies) && serverReq.dependencies.length ? serverReq.dependencies.join('、') : '无';
+      root.innerHTML = '<div class="drawer-backdrop" data-action="close-drawer">' +
+        '<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">' +
+          '<div class="drawer-head"><div><span class="drawer-kicker">ARIES READ-ONLY</span><h3 id="drawer-title">' + esc(serverReq.title) + '</h3></div><button type="button" class="icon-btn" data-action="close-drawer" aria-label="关闭">' + icon('close', 20) + '</button></div>' +
+          '<div class="drawer-copy">' +
+            '<dl class="detail-grid">' +
+              '<dt>Issue</dt><dd><code>' + esc(serverReq.id) + '</code> · ' + esc(serverReq.ariesType) + '</dd>' +
+              '<dt>状态</dt><dd>' + esc(serverReq.statusLabel || serverReq.ariesStatus) + '（Aries: ' + esc(serverReq.ariesStatus) + '）</dd>' +
+              '<dt>负责人</dt><dd>' + esc(serverReq.owner) + '</dd>' +
+              '<dt>当前认领</dt><dd>' + esc(claims) + '</dd>' +
+              '<dt>优先级</dt><dd>' + esc(serverReq.priority) + '</dd>' +
+              '<dt>验收项</dt><dd>' + Math.max(0, serverReq.acceptance_total - serverReq.acceptance_open) + ' / ' + serverReq.acceptance_total + ' 已结清</dd>' +
+              '<dt>依赖</dt><dd>' + esc(deps) + '</dd>' +
+              '<dt>开放 gate</dt><dd>' + esc(gates) + '</dd>' +
+              '<dt>最近更新</dt><dd>' + esc(serverReq.updated_at ? formatDateTime(serverReq.updated_at) : '—') + '</dd>' +
+            '</dl>' +
+            (serverReq.body ? '<div class="panel"><strong>任务正文</strong><p style="white-space:pre-wrap;margin:8px 0 0">' + esc(serverReq.body) + '</p></div>' : '') +
+            '<p class="connection-note">网页只读展示 Aries 数据。创建、修改和通过人类 gate 请在人类终端完成。</p>' +
+            '<pre>' + esc(command) + '</pre>' +
+          '</div>' +
+          '<div class="drawer-foot"><button type="button" class="btn" data-action="close-drawer">关闭</button><button type="button" class="btn btn-primary" data-action="copy-req-command" data-id="' + esc(serverReq.id) + '">' + icon('copy', 16) + ' 复制终端命令</button></div>' +
+        '</aside>' +
+      '</div>';
+      document.body.classList.add('drawer-open');
+      return;
+    }
+  }
+
+  if(type === 'test'){
+    const t = id ? state.tests.filter(function(x){ return x.id === id; })[0] : null;
+    kicker = 'COMPATIBILITY TEST'; title = t ? '编辑测试记录' : '录入测试记录';
+    fields =
+      '<div class="field"><label for="f-device">机型 / 系统</label><input id="f-device" name="device" type="text" required maxlength="40" placeholder="例如：Windows 10 办公机" value="' + esc(t ? t.device : '') + '"></div>' +
+      '<div class="field"><label for="f-browser">浏览器</label><select id="f-browser" name="browser" required>' + BROWSERS.map(function(b){ return '<option ' + (t && t.browser === b ? 'selected' : '') + '>' + b + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="f-version">浏览器版本</label><input id="f-version" name="version" type="text" required maxlength="20" placeholder="例如：144" value="' + esc(t ? t.version : '') + '"></div>' +
+      '<div class="field"><label for="f-resolution">分辨率</label><input id="f-resolution" name="resolution" type="text" required maxlength="20" placeholder="例如：1366×768" value="' + esc(t ? t.resolution : '') + '"></div>' +
+      '<div class="field"><label for="f-pass">通过率（%）</label><input id="f-pass" name="passRate" type="number" inputmode="decimal" min="0" max="100" step="0.1" required placeholder="0 - 100" value="' + (t ? t.passRate : '') + '"></div>' +
+      '<div class="field"><label for="f-defects">阻塞缺陷数</label><input id="f-defects" name="defects" type="number" inputmode="numeric" min="0" max="999" step="1" required value="' + (t ? t.defects : 0) + '"></div>' +
+      '<div class="field"><label for="f-date">测试日期</label><input id="f-date" name="date" type="date" required value="' + (t ? t.date : todayStr(0)) + '"></div>' +
+      '<div class="field"><label for="f-release">发布候选</label><input id="f-release" name="release" type="text" maxlength="80" value="' + esc(t && t.release ? t.release : currentReleaseLabel()) + '"></div>' +
+      '<div class="field"><label for="f-commit">Git commit / tag</label><input id="f-commit" name="commit" type="text" maxlength="64" value="' + esc(t ? t.commit : (state.release && state.release.commit ? state.release.commit : '')) + '"></div>' +
+      '<div class="field"><label for="f-tester">测试人</label><input id="f-tester" name="tester" type="text" maxlength="80" value="' + esc(t ? t.tester : '') + '"></div>' +
+      '<div class="field full"><label for="f-blockers">关联阻塞 Issue（可选，逗号分隔）</label><input id="f-blockers" name="blockerIssues" type="text" maxlength="500" value="' + esc(t && t.blockerIssues ? t.blockerIssues.join(', ') : '') + '"></div>' +
+      '<div class="field full"><label for="f-evidence">验证证据链接（可选）</label><input id="f-evidence" name="evidenceUrl" type="url" maxlength="500" value="' + esc(t ? t.evidenceUrl : '') + '"></div>';
+  }else if(type === 'req'){
+    const r = id ? state.requirements.filter(function(x){ return x.id === id; })[0] : null;
+    kicker = 'REQUIREMENT'; title = r ? '编辑需求' : '新建需求';
+    const compOptions = state.components.map(function(c){ return '<option value="' + esc(c.name) + '"></option>'; }).join('');
+    fields =
+      '<div class="field full"><label for="f-title">需求名称</label><input id="f-title" name="title" type="text" required maxlength="60" placeholder="例如：招新报名表单与校验" value="' + esc(r ? r.title : '') + '"></div>' +
+      '<div class="field"><label for="f-owner">负责人</label><input id="f-owner" name="owner" type="text" required maxlength="30" placeholder="例如：agent-codex" value="' + esc(r ? r.owner : '') + '"></div>' +
+      '<div class="field"><label for="f-priority">优先级</label><select id="f-priority" name="priority" required>' + PRIORITIES.map(function(p){ return '<option value="' + p + '" ' + (r && r.priority === p ? 'selected' : '') + '>' + p + (p === 'P0' ? ' 阻塞上线' : p === 'P1' ? ' 重要' : ' 一般') + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="f-stage">当前阶段</label><select id="f-stage" name="stage" required>' + STAGES.map(function(s){ return '<option ' + (r && r.stage === s ? 'selected' : '') + '>' + s + '</option>'; }).join('') + '</select></div>' +
+      '<div class="field"><label for="f-component">关联组件（可选）</label><input id="f-component" name="component" type="text" list="comp-options" maxlength="30" placeholder="选择或输入组件名" value="' + esc(r ? r.component : '') + '"><datalist id="comp-options">' + compOptions + '</datalist></div>' +
+      '<div class="field full"><label for="f-due">截止日期</label><input id="f-due" name="dueDate" type="date" required value="' + (r ? r.dueDate : todayStr(1)) + '"></div>';
+  }else if(type === 'comp'){
+    const c = id ? state.components.filter(function(x){ return x.id === id; })[0] : null;
+    kicker = 'COMPONENT'; title = c ? '编辑组件' : '新增组件';
+    fields =
+      '<div class="field"><label for="f-name">组件名</label><input id="f-name" name="name" type="text" required maxlength="30" placeholder="例如：CMTable" value="' + esc(c ? c.name : '') + '"></div>' +
+      '<div class="field"><label for="f-ver">版本</label><input id="f-ver" name="version" type="text" required maxlength="20" placeholder="例如：v2.4.1" value="' + esc(c ? c.version : '') + '"></div>' +
+      '<div class="field full"><label for="f-deps">依赖组件（可选，用逗号分隔）</label><input id="f-deps" name="deps" type="text" maxlength="120" placeholder="例如：CMVirtualList, CMFilterBar" value="' + esc(c ? c.deps.join(', ') : '') + '"><span class="hint">支持英文逗号、中文逗号或顿号分隔。</span></div>' +
+      '<div class="field"><label for="f-usage">使用频次</label><input id="f-usage" name="usage" type="number" inputmode="numeric" min="0" max="99999" step="1" required placeholder="引用次数" value="' + (c ? c.usage : '') + '"></div>' +
+      '<div class="field"><label for="f-changes">变更次数</label><input id="f-changes" name="changes" type="number" inputmode="numeric" min="0" max="9999" step="1" required placeholder="累计改动次数" value="' + (c ? c.changes : '') + '"></div>' +
+      '<div class="field full"><label for="f-last">最近变更日期</label><input id="f-last" name="lastChange" type="date" required value="' + (c ? c.lastChange : todayStr(0)) + '"></div>';
+  }
+
+  root.innerHTML = '<div class="drawer-backdrop" data-action="close-drawer">' +
+    '<aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">' +
+      '<div class="drawer-head"><div><span class="drawer-kicker">' + kicker + '</span><h3 id="drawer-title">' + title + '</h3></div><button type="button" class="icon-btn" data-action="close-drawer" aria-label="关闭">' + icon('close', 20) + '</button></div>' +
+      '<form class="drawer-form" data-form="' + formType + '" data-id="' + esc(id || '') + '" autocomplete="off">' +
+        '<div class="form-grid">' + fields + '</div>' +
+        '<div class="drawer-foot"><button type="button" class="btn" data-action="close-drawer">取消</button><button type="submit" class="btn btn-primary">' + (id ? '保存修改' : '保存') + '</button></div>' +
+      '</form>' +
+    '</aside>' +
+  '</div>';
+  document.body.classList.add('drawer-open');
+  const first = root.querySelector('input, select');
+  if(first) setTimeout(function(){ try{ first.focus(); }catch(e){} }, 40);
+}
+
+/* ============================================================
+ * 8. 业务动作（数据层变更 → commit → refreshAll）
+ * ============================================================ */
+function toast(msg){
+  const el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove('show'); }, 2600);
+}
+
+function downloadBlob(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1200);
+}
+
+function exportJSON(){
+  try{
+    state.meta.lastExportAt = nowIso();
+    saveState();
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json;charset=utf-8' });
+    downloadBlob(blob, 'crewmind-workbench-' + todayStr(0) + '.json');
+    refreshAll();
+    toast('已导出 JSON 备份');
+  }catch(err){
+    toast('导出失败：' + (err && err.message ? err.message : '未知错误'));
+  }
+}
+
+function importFile(file){
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = function(){
+    try{
+      const raw = JSON.parse(String(reader.result));
+      if(!isValidState(raw)) throw new Error('JSON 结构不符合工作台格式');
+      const imported = normalizeState(raw);
+      if(connection.connected){
+        if(!confirm('导入将覆盖本机待办、兼容测试、组件库和发布候选；Aries 任务不会被修改，确定继续吗？')) return;
+        state.todos = imported.todos;
+        state.tests = imported.tests;
+        state.components = imported.components;
+        state.release = imported.release;
+        commit('已导入工作台数据；Aries 任务保持不变', 'workbench');
+        return;
+      }
+      if(!confirm('导入将覆盖当前全部数据（待办、需求、测试、组件），确定继续吗？')) return;
+      state = imported;
+      storageMode = detectStorage();
+      saveState();
+      refreshAll();
+      toast('已导入并恢复数据');
+    }catch(err){
+      alert('导入失败：' + (err && err.message ? err.message : '文件无法解析'));
+    }
+  };
+  reader.onerror = function(){ alert('读取文件失败，请重试'); };
+  reader.readAsText(file, 'utf-8');
+}
+
+function clearSamples(){
+  const count = state.todos.filter(function(x){ return x.sample; }).length +
+    (connection.connected ? 0 : state.requirements.filter(function(x){ return x.sample; }).length) +
+    state.tests.filter(function(x){ return x.sample; }).length +
+    state.components.filter(function(x){ return x.sample; }).length;
+  if(!count){ toast('当前没有示例数据'); return; }
+  if(!confirm('确定清空 ' + count + ' 条示例数据吗？你自己新增的记录会保留。')) return;
+  state.todos = state.todos.filter(function(x){ return !x.sample; });
+  if(!connection.connected) state.requirements = state.requirements.filter(function(x){ return !x.sample; });
+  state.tests = state.tests.filter(function(x){ return !x.sample; });
+  state.components = state.components.filter(function(x){ return !x.sample; });
+  commit('已清空示例数据', 'workbench');
+}
+
+function restoreSamples(){
+  const samples = {
+    todos: sampleTodos(),
+    requirements: sampleRequirements(),
+    tests: sampleTests(),
+    components: sampleComponents()
+  };
+  let added = 0;
+  Object.keys(samples).forEach(function(key){
+    if(connection.connected && key === 'requirements') return;
+    const existing = {};
+    state[key].forEach(function(x){ existing[x.id] = true; });
+    samples[key].forEach(function(item){
+      if(!existing[item.id]){ state[key].push(item); added++; }
+    });
+  });
+  if(!added){ toast('示例数据已经存在，无需重复载入'); return; }
+  // 让示例中那条逾期待办在本次刷新时也完成顺延
+  rolloverTodos();
+  commit('已载入 ' + added + ' 条示例数据', 'workbench');
+}
+
+function clearAll(){
+  if(connection.connected){
+    if(!confirm('确定清空本机待办、兼容测试和组件记录吗？Aries 中的任务和 gate 不会被修改。')) return;
+    state.todos = [];
+    state.tests = [];
+    state.components = [];
+    state.release = { label: 'current', commit: '' };
+    commit('已清空工作台数据；Aries 任务保持不变', 'workbench');
+    return;
+  }
+  if(!confirm('确定清空全部数据吗？此操作不可撤销，建议先导出 JSON 备份。')) return;
+  if(!confirm('再次确认：所有待办、需求、兼容测试和组件记录都会被删除，确定继续？')) return;
+  state = emptyState();
+  commit('已清空全部数据');
+}
+
+function toggleTodo(id){
+  const t = state.todos.filter(function(x){ return x.id === id; })[0];
+  if(!t) return;
+  t.done = !t.done;
+  t.completedAt = t.done ? nowIso() : null;
+  commit(t.done ? '已完成待办' : '已恢复待办');
+}
+
+function deleteTodo(id){
+  const t = state.todos.filter(function(x){ return x.id === id; })[0];
+  if(!t) return;
+  if(!confirm('确定删除待办「' + t.title + '」吗？')) return;
+  state.todos = state.todos.filter(function(x){ return x.id !== id; });
+  commit('已删除待办');
+}
+
+function completeAllTodos(){
+  let n = 0;
+  state.todos.forEach(function(t){
+    if(!t.done){ t.done = true; t.completedAt = nowIso(); n++; }
+  });
+  if(!n){ toast('没有待处理的待办'); return; }
+  commit('已一键完成 ' + n + ' 条待办');
+}
+
+function clearDoneTodos(){
+  const n = state.todos.filter(function(t){ return t.done; }).length;
+  if(!n){ toast('没有已完成的待办'); return; }
+  if(!confirm('确定清除 ' + n + ' 条已完成待办吗？')) return;
+  state.todos = state.todos.filter(function(t){ return !t.done; });
+  commit('已清除已完成待办');
+}
+
+function advanceReq(id){
+  if(connection.connected){ toast('需求状态由 Aries 驱动，不能在网页推进'); return; }
+  const r = state.requirements.filter(function(x){ return x.id === id; })[0];
+  if(!r) return;
+  const idx = STAGES.indexOf(r.stage);
+  if(idx < 0 || idx >= STAGES.length - 1) return;
+  r.stage = STAGES[idx + 1];
+  commit('已推进到「' + r.stage + '」' + (r.stage === '上线' ? '，上线建议已更新' : ''));
+}
+
+function deleteReq(id){
+  if(connection.connected){ toast('Aries 任务不能在网页删除'); return; }
+  const r = state.requirements.filter(function(x){ return x.id === id; })[0];
+  if(!r) return;
+  if(!confirm('确定删除需求「' + r.title + '」吗？')) return;
+  state.requirements = state.requirements.filter(function(x){ return x.id !== id; });
+  commit('已删除需求');
+}
+
+function deleteTest(id){
+  const t = state.tests.filter(function(x){ return x.id === id; })[0];
+  if(!t) return;
+  if(!confirm('确定删除这条测试记录（' + t.device + ' · ' + t.browser + '）吗？')) return;
+  state.tests = state.tests.filter(function(x){ return x.id !== id; });
+  commit('已删除测试记录', 'workbench');
+}
+
+function deleteComp(id){
+  const c = state.components.filter(function(x){ return x.id === id; })[0];
+  if(!c) return;
+  if(!confirm('确定删除组件「' + c.name + '」吗？')) return;
+  state.components = state.components.filter(function(x){ return x.id !== id; });
+  commit('已删除组件', 'workbench');
+}
+
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  ta.style.top = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+  ta.remove();
+  if(!ok) throw new Error('copy failed');
+}
+
+function copyText(text, successMessage){
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(function(){ toast(successMessage); }).catch(function(){
+      try{ fallbackCopy(text); toast(successMessage); }
+      catch(e){ alert('复制失败，请手动复制命令'); }
+    });
+  }else{
+    try{ fallbackCopy(text); toast(successMessage); }
+    catch(e){ alert('复制失败，请手动复制命令'); }
+  }
+}
+
+function serverRepoPath(){
+  return connection.project && connection.project.repo ? connection.project.repo : '/path/to/demo-repo';
+}
+
+function shellQuote(value){
+  return "'" + String(value).replace(/'/g, "'\"'\"'") + "'";
+}
+
+function requestCommand(r){
+  const repo = serverRepoPath();
+  if(r && r.server){
+    return r.ariesType === 'epic' ? 'bin/crewmind review ' + r.id + ' --repo ' + shellQuote(repo) : 'aries -C ' + shellQuote(repo) + ' show ' + r.id;
+  }
+  return 'bin/crewmind request "新需求标题" --body "完整需求描述" --repo ' + shellQuote(repo);
+}
+
+function copyAdvice(){
+  const text = buildAdviceText(computeAdvice());
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(text).then(function(){
+      toast('上线建议已复制到剪贴板');
+    }).catch(function(){
+      try{ fallbackCopy(text); toast('上线建议已复制到剪贴板'); }
+      catch(e){ alert('复制失败，请手动选择建议文本复制'); }
+    });
+  }else{
+    try{ fallbackCopy(text); toast('上线建议已复制到剪贴板'); }
+    catch(e){ alert('复制失败，请手动选择建议文本复制'); }
+  }
+}
+
+function downloadAdvice(){
+  const advice = computeAdvice();
+  const blob = new Blob([buildAdviceText(advice)], { type:'text/plain;charset=utf-8' });
+  downloadBlob(blob, 'crewmind-release-advice-' + todayStr(0) + '.txt');
+  toast('已下载上线建议 TXT');
+}
+
+/* ============================================================
+ * 9. 表单提交处理
+ * ============================================================ */
+function handleSubmit(form){
+  const type = form.dataset.form;
+  const id = form.dataset.id || '';
+  const fd = new FormData(form);
+
+  if(type === 'todo'){
+    const title = String(fd.get('title') || '').trim();
+    const dueDate = String(fd.get('dueDate') || '') || todayStr(0);
+    const priority = String(fd.get('priority') || 'P1');
+    if(!title){ toast('请填写待办内容'); return; }
+    if(!isValidDateStr(dueDate)){ toast('日期格式应为 YYYY-MM-DD'); return; }
+    state.todos.push({
+      id: uid('todo'), title: title, dueDate: dueDate,
+      priority: PRIORITIES.indexOf(priority) >= 0 ? priority : 'P1',
+      done:false, carriedFrom:null, completedAt:null, sample:false, createdAt: nowIso()
+    });
+    commit('已添加今日待办');
+    const input = document.getElementById('todo-title');
+    if(input) input.focus();
+    return;
+  }
+
+  if(type === 'release'){
+    const label = String(fd.get('label') || '').trim();
+    const commitRef = String(fd.get('commit') || '').trim();
+    if(!label){ toast('发布候选名称不能为空'); return; }
+    state.release = { label: label, commit: commitRef };
+    commit('当前发布候选已设为 ' + label, 'workbench');
+    return;
+  }
+
+  if(type === 'test'){
+    const device = String(fd.get('device') || '').trim();
+    const browser = String(fd.get('browser') || '其他').trim() || '其他';
+    const version = String(fd.get('version') || '').trim();
+    const resolution = String(fd.get('resolution') || '').trim();
+    const passRate = Number(fd.get('passRate'));
+    const defects = parseInt(fd.get('defects'), 10);
+    const date = String(fd.get('date') || '');
+    const release = String(fd.get('release') || currentReleaseLabel()).trim();
+    const commitRef = String(fd.get('commit') || '').trim();
+    const tester = String(fd.get('tester') || '').trim();
+    const blockers = String(fd.get('blockerIssues') || '').split(/[,，\s]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+    const evidenceUrl = String(fd.get('evidenceUrl') || '').trim();
+    if(!device || !version || !resolution){ toast('请完整填写机型、浏览器版本和分辨率'); return; }
+    if(!Number.isFinite(passRate) || passRate < 0 || passRate > 100){ toast('通过率需在 0 到 100 之间'); return; }
+    if(!Number.isFinite(defects) || defects < 0){ toast('阻塞缺陷数需为不小于 0 的整数'); return; }
+    if(!isValidDateStr(date)){ toast('日期格式应为 YYYY-MM-DD'); return; }
+    const record = { id: id || uid('test'), device: device, browser: browser, version: version, resolution: resolution, passRate: Math.round(passRate * 10) / 10, defects: defects, date: date, sample:false, release:release, commit:commitRef, blockerIssues:blockers, evidenceUrl:evidenceUrl, tester:tester };
+    if(id){
+      const idx = state.tests.findIndex(function(x){ return x.id === id; });
+      if(idx >= 0){ record.sample = false; state.tests[idx] = record; }
+      else state.tests.push(record);
+    }else state.tests.push(record);
+    closeDrawer(false);
+    commit(id ? '已保存测试记录' : '已录入测试记录，上线建议已更新', 'workbench');
+    return;
+  }
+
+  if(type === 'req'){
+    if(connection.connected){ toast('Aries 任务请在人类终端创建或修改'); return; }
+    const title = String(fd.get('title') || '').trim();
+    const owner = String(fd.get('owner') || '').trim();
+    const priority = String(fd.get('priority') || 'P1');
+    const stage = String(fd.get('stage') || '需求');
+    const component = String(fd.get('component') || '').trim();
+    const dueDate = String(fd.get('dueDate') || '');
+    if(!title || !owner){ toast('请填写需求名称和负责人'); return; }
+    if(!isValidDateStr(dueDate)){ toast('日期格式应为 YYYY-MM-DD'); return; }
+    const record = { id: id || uid('req'), title: title, owner: owner, priority: PRIORITIES.indexOf(priority) >= 0 ? priority : 'P1', stage: STAGES.indexOf(stage) >= 0 ? stage : '需求', component: component, dueDate: dueDate, sample:false };
+    if(id){
+      const idx = state.requirements.findIndex(function(x){ return x.id === id; });
+      if(idx >= 0) state.requirements[idx] = record;
+      else state.requirements.push(record);
+    }else state.requirements.push(record);
+    closeDrawer(false);
+    commit(id ? '已保存需求' : '已新建需求');
+    return;
+  }
+
+  if(type === 'comp'){
+    const name = String(fd.get('name') || '').trim();
+    const version = String(fd.get('version') || '').trim();
+    const depsRaw = String(fd.get('deps') || '');
+    const usage = parseInt(fd.get('usage'), 10);
+    const changes = parseInt(fd.get('changes'), 10);
+    const lastChange = String(fd.get('lastChange') || '');
+    if(!name || !version){ toast('请填写组件名和版本'); return; }
+    if(!Number.isFinite(usage) || usage < 0){ toast('使用频次需为不小于 0 的整数'); return; }
+    if(!Number.isFinite(changes) || changes < 0){ toast('变更次数需为不小于 0 的整数'); return; }
+    if(!isValidDateStr(lastChange)){ toast('日期格式应为 YYYY-MM-DD'); return; }
+    const deps = depsRaw.split(/[,，、\s]+/).map(function(s){ return s.trim(); }).filter(Boolean);
+    const record = { id: id || uid('comp'), name: name, version: version, deps: deps, usage: usage, changes: changes, lastChange: lastChange, sample:false };
+    if(id){
+      const idx = state.components.findIndex(function(x){ return x.id === id; });
+      if(idx >= 0) state.components[idx] = record;
+      else state.components.push(record);
+    }else state.components.push(record);
+    closeDrawer(false);
+    commit(id ? '已保存组件' : '已新增组件', 'workbench');
+    return;
+  }
+}
+
+/* ============================================================
+ * 10. 事件绑定、初始化、统一刷新入口
+ * ============================================================ */
+function handleAction(action, el, event){
+  switch(action){
+    case 'export-json': exportJSON(); break;
+    case 'import-json': {
+      const input = document.getElementById('import-file');
+      if(input) input.click();
+      break;
+    }
+    case 'clear-samples': clearSamples(); break;
+    case 'restore-samples': restoreSamples(); break;
+    case 'clear-all': clearAll(); break;
+    case 'complete-all': completeAllTodos(); break;
+    case 'clear-done-todos': clearDoneTodos(); break;
+    case 'toggle-todo': toggleTodo(el.dataset.id); break;
+    case 'delete-todo': deleteTodo(el.dataset.id); break;
+    case 'copy-todo-command': {
+      const item = serverActions.filter(function(x){ return x.id === el.dataset.id; })[0];
+      if(item && item.command) copyText(item.command, '处理命令已复制');
+      break;
+    }
+    case 'copy-create-request': copyText(requestCommand(null), '建需求命令已复制，请在人类终端修改并执行'); break;
+    case 'open-test': openDrawer('test'); break;
+    case 'edit-test': openDrawer('test', el.dataset.id); break;
+    case 'delete-test': deleteTest(el.dataset.id); break;
+    case 'open-req': openDrawer('req'); break;
+    case 'view-req': openDrawer('req', el.dataset.id); break;
+    case 'edit-req': openDrawer('req', el.dataset.id); break;
+    case 'advance-req': advanceReq(el.dataset.id); break;
+    case 'delete-req': deleteReq(el.dataset.id); break;
+    case 'copy-req-command': {
+      const item = state.requirements.filter(function(x){ return x.id === el.dataset.id; })[0];
+      if(item) copyText(requestCommand(item), '终端命令已复制');
+      break;
+    }
+    case 'open-comp': openDrawer('comp'); break;
+    case 'edit-comp': openDrawer('comp', el.dataset.id); break;
+    case 'delete-comp': deleteComp(el.dataset.id); break;
+    case 'close-drawer': closeDrawer(); break;
+    case 'copy-advice': copyAdvice(); break;
+    case 'download-advice': downloadAdvice(); break;
+    default: break;
+  }
+}
+
+function bindEvents(){
+  document.addEventListener('click', function(e){
+    const el = e.target.closest ? e.target.closest('[data-action]') : null;
+    if(!el) return;
+    const action = el.dataset.action;
+    if(action === 'close-drawer' && el.classList.contains('drawer-backdrop') && e.target !== el) return;
+    if(el.disabled) return;
+    handleAction(action, el, e);
+  });
+
+  document.addEventListener('submit', function(e){
+    const form = e.target.closest ? e.target.closest('form[data-form]') : null;
+    if(!form) return;
+    e.preventDefault();
+    handleSubmit(form);
+  });
+
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && uiState.drawer){
+      e.preventDefault();
+      closeDrawer();
+    }
+  });
+
+  const fileInput = document.getElementById('import-file');
+  if(fileInput){
+    fileInput.addEventListener('change', function(e){
+      const file = e.target.files && e.target.files[0];
+      e.target.value = '';
+      if(file) importFile(file);
+    });
+  }
+}
+
+function initState(){
+  uiState = { drawer: null, lastFocused: null };
+}
+
+function refreshAll(){
+  if(rolloverTodos()) saveState();
+  renderHeader();
+  renderToday();
+  renderAgents();
+  renderCompat();
+  renderBoard();
+  renderComponents();
+  renderDataSection();
+}
+
+async function init(){
+  storageMode = detectStorage();
+  loadState();
+  initState();
+  bindEvents();
+  refreshAll();
+  if(location.protocol !== 'file:'){
+    connectEvents();
+    await fetchSnapshot();
+    clearInterval(pollTimer);
+    pollTimer = setInterval(function(){ if(document.visibilityState === 'visible') fetchSnapshot(); }, 8000);
+  }else{
+    connection.loading = false;
+    refreshAll();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+})();
+</script>
+</body>
+</html>

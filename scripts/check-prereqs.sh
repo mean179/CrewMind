@@ -65,6 +65,17 @@ else
   fail "ssh-keygen not found; install openssh"
 fi
 
+if have python3; then
+  python_version="$(python3 -c 'import sys; print(".".join(map(str, sys.version_info[:3])))' 2>/dev/null || true)"
+  if python3 -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)' 2>/dev/null; then
+    ok "Python ${python_version} available"
+  else
+    fail "Python ${python_version:-unknown} found; CrewMind's simplified commands require 3.10 or newer"
+  fi
+else
+  fail "python3 not found; needed by invite/join/request/plan/review"
+fi
+
 if [[ "$CREWMIND_TAILSCALE_SERVE" == "1" ]]; then
   if have tailscale; then
     if tailscale_running; then
@@ -100,7 +111,7 @@ fi
 if (( failures > 0 )); then
   printf '\n%d required check(s) failed' "$failures" >&2
   (( warnings > 0 )) && printf ', %d warning(s)' "$warnings" >&2
-  printf '.\nOn CachyOS, a typical install is:\n  sudo pacman -S --needed postgresql go tailscale openssh curl jq\n' >&2
+  printf '.\nOn CachyOS, a typical install is:\n  sudo pacman -S --needed postgresql go tailscale openssh curl jq python git\n' >&2
   exit 1
 fi
 

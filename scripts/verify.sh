@@ -46,7 +46,7 @@ fi
 
 if [[ -n "$psql_bin" && -s "$CREWMIND_PGPASS" ]]; then
   dsn="postgres://${CREWMIND_PG_ROLE}@${CREWMIND_PG_HOST}:${CREWMIND_PG_PORT}/${CREWMIND_PG_DB}?sslmode=disable&passfile=${CREWMIND_PGPASS}"
-  rights="$("$psql_bin" "$dsn" -X -tAc "SELECT rolsuper::int || rolcreatedb::int || rolcreaterole::int || rolreplication::int || rolbypassrls::int FROM pg_roles WHERE rolname = current_user" 2>/dev/null || true)"
+  rights="$("$psql_bin" "$dsn" -X -tAc "SELECT concat(rolsuper::int, rolcreatedb::int, rolcreaterole::int, rolreplication::int, rolbypassrls::int) FROM pg_roles WHERE rolname = current_user" 2>/dev/null || true)"
   if [[ "$rights" == "00000" ]]; then
     pass "ariesd PostgreSQL role is restricted"
   else
