@@ -1,0 +1,297 @@
+package guard
+
+import (
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+)
+
+// The coarse copy holds the built-in denies first, then the file's, each
+// rule once, in Claude Code's form; a path rule is an Edit rule alone.
+func TestCoarse(t *testing.T) {
+	t.Parallel()
+	p, err := Load([]byte(`version: 1
+deny:
+  - run: gh pr merge
+    fix: "hand off"
+  - run: find
+    flags: [-exec]
+    fix: "list, then act"
+  - run: git
+    config: [alias.*]
+    fix: "write it out"
+  - path: [.mcp.json, .claude/**]
+    fix: "the maintainer's"
+`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := Coarse(p)
+	want := []string{
+		"Read(//**/.ssh/**)",
+		"Read(//proc/**/environ)",
+		"Bash(gh pr merge *)",
+		"Bash(gh api -*)", "Bash(gh api graphql*)",
+		"Bash(gh api * -X*)", "Bash(gh api * --method*)",
+		"Bash(gh api * -f*)", "Bash(gh api * -F*)",
+		"Bash(gh api * --field*)", "Bash(gh api * --raw-field*)",
+		"Bash(gh api * -H*)", "Bash(gh api * --header*)",
+		"Bash(gh api * --input*)", "Bash(gh api * --hostname*)",
+		"Bash(gh api * -i*)", "Bash(gh api * --include*)",
+		"Bash(gh api *$*)", "Bash(gh api *`*)",
+		"Bash(gh api *,*)", "Bash(gh api *..*)",
+		"Bash(gh api * *?*)", "Bash(gh api * *[*)",
+		"Bash(gh api * *'*)", `Bash(gh api *"*)`, `Bash(gh api *\*)`,
+		"Bash(gh api '-*)", "Bash(gh api ''*)",
+		"Bash(gh api *\t*)", "Bash(gh api\t*)", "Bash(gh\t*)",
+		`Bash(gh \*)`, `Bash(gh\*)`, `Bash(gh api\*)`, "Bash(gh  *)", "Bash(gh alias\t*)",
+		"Bash(gh alias *)",
+		"Bash(git push --force*)", "Bash(git push * --force*)", "Bash(git push * +*)",
+		"Bash(git push -f*)", "Bash(git push * -f*)",
+		"Bash(git push --force-with-lease*)", "Bash(git push * --force-with-lease*)",
+		"Bash(git push --force-if-includes*)", "Bash(git push * --force-if-includes*)",
+		"Bash(git push --mirror*)", "Bash(git push * --mirror*)",
+		"Bash(git push --delete*)", "Bash(git push * --delete*)",
+		"Bash(git push -d*)", "Bash(git push * -d*)",
+		"Bash(git push * main)", "Bash(git push * main *)", "Bash(git push *:main)", "Bash(git push *:main *)",
+		"Bash(git push *:refs/heads/main)", "Bash(git push *:refs/heads/main *)",
+		"Bash(git -c user.*)", "Bash(git * -c user.*)",
+		"Bash(git -c author.*)", "Bash(git * -c author.*)",
+		"Bash(git -c committer.*)", "Bash(git * -c committer.*)",
+		"Bash(git -c gpg.*)", "Bash(git * -c gpg.*)",
+		"Bash(git -c commit.gpgsign*)", "Bash(git * -c commit.gpgsign*)",
+		"Bash(git -c include*)", "Bash(git * -c include*)",
+		"Bash(git -c alias.*)", "Bash(git * -c alias.*)",
+		"Bash(git commit --author*)", "Bash(git commit * --author*)",
+		"Bash(git commit --gpg-sign*)", "Bash(git commit * --gpg-sign*)",
+		"Bash(git commit --no-gpg-sign*)", "Bash(git commit * --no-gpg-sign*)",
+		"Bash(git commit -S*)", "Bash(git commit * -S*)",
+		"Bash(git send-pack *)", "Bash(git http-push *)", "Bash(git subtree push *)",
+		"Bash(gh repo create *)", "Bash(gh repo fork *)",
+		"Bash(find -exec*)", "Bash(find * -exec*)",
+		"Edit(.mcp.json)", "Edit(.claude/**)",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("Coarse =\n%q\nwant\n%q", got, want)
+	}
+	if b := Coarse(BuiltinPolicy()); !slices.Equal(b, want[:85]) {
+		t.Errorf("Coarse(builtin) = %q; want the built-in rules alone", b)
+	}
+}
+
+// The allow list is the tools, then each run: rule as a Bash rule.
+func TestAllowed(t *testing.T) {
+	t.Parallel()
+	p, err := Load([]byte("version: 1\nallow:\n  - tools: [Read, mcp__aries]\n  - run: [git, gh pr view, scripts/gate.sh]\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{"Read", "mcp__aries", "Bash(git *)", "Bash(gh pr view *)", "Bash(scripts/gate.sh *)"}
+	if got := Allowed(p); !slices.Equal(got, want) {
+		t.Errorf("Allowed = %q; want %q", got, want)
+	}
+}
+
+// A gh api rule's coarse copy denies a write however the shell would
+// spell it, by expansion or quoting, and none of the reads the guide
+// gives (docs/agents.md, gh api), matched as Claude Code matches a deny
+// rule: * for any text.
+func TestCoarseGHAPI(t *testing.T) {
+	t.Parallel()
+	matches := func(rule, cmd string) bool {
+		body := strings.TrimSuffix(strings.TrimPrefix(rule, "Bash("), ")")
+		re := "(?s)^" + strings.ReplaceAll(regexp.QuoteMeta(body), `\*`, ".*") + "$"
+		return regexp.MustCompile(re).MatchString(cmd)
+	}
+	denied := func(cmd string) bool {
+		for _, r := range ghAPICoarse {
+			if matches(r, cmd) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, cmd := range []string{
+		"gh api -X PUT 'repos/{owner}/{repo}/pulls/1/merge'",
+		"gh api 'repos/{owner}/{repo}/pulls/1/merge' -X PUT",
+		"gh api 'repos/{owner}/{repo}/pulls/1/merge' -XPUT",
+		"gh api 'repos/{owner}/{repo}/pulls/1' --method=PATCH -f state=closed",
+		"gh api 'repos/{owner}/{repo}/pulls/12/reviews' -f event=APPROVE",
+		"gh api 'repos/{owner}/{repo}/pulls/12/reviews' -fevent=APPROVE",
+		"gh api 'repos/{owner}/{repo}/pulls' -f title=x -F 'head={branch}'",
+		"gh api 'repos/{owner}/{repo}/pulls/12/reviews' --raw-field event=APPROVE",
+		"gh api graphql -f query=x",
+		"gh api 'repos/{owner}/{repo}/pulls/12/reviews' {-fevent=APPROVE,}",
+		"gh api 'repos/{owner}/{repo}/pulls/12/reviews' {,-fevent=APPROVE}",
+		"gh api 'repos/o/r/pulls/1/merge' {-XPUT,}",
+		"gh api 'repos/o/r/pulls/1/merge' -{X,}PUT",
+		"gh api 'repos/o/r/pulls/1/merge' {-X..-X}PUT",
+		"gh api X --jq {.,-fevent=APPROVE}",
+		"gh api X $M",
+		"gh api X ${M}",
+		"gh api X $(printf -- -XPUT)",
+		"gh api X `printf -- -XPUT`",
+		`gh api X "-XPUT"`,
+		`gh api X "-X" PUT`,
+		"gh api X '-XPUT'",
+		"gh api X -''XPUT",
+		"gh api X --meth''od=PUT",
+		`gh api X -\XPUT`,
+		`gh api X \-XPUT`,
+		"gh api '-XPUT' X",
+		"gh api ''-XPUT X",
+		`gh api "-XPUT" X`,
+		"gh api repos/o/r/pulls/1/merge -''XPUT",
+		"gh api X -q ?event=APPROVE",
+		"gh api X -q [-]fevent=APPROVE",
+		"gh api X --input body.json",
+		"gh api X -H 'X-HTTP-Method-Override: PUT'",
+		"gh api X -iXPUT",
+		"gh api 'repos/{owner}/{repo}/pulls/12/reviews'\t-fevent=APPROVE",
+		"gh api 'repos/{owner}/{repo}/pulls/1/merge'\t-XPUT",
+		"gh api\t-XPUT 'repos/{owner}/{repo}/pulls/1/merge'",
+		"gh\tapi 'repos/{owner}/{repo}/pulls/1/merge' -XPUT",
+		"gh \\\napi 'repos/o/r/pulls/1/merge' -XPUT",
+		"gh\\\n api 'repos/o/r/pulls/1/merge' -XPUT",
+		"gh api\\\n -XPUT X",
+		"gh api\\\n X -XPUT",
+		"gh  api X -XPUT",
+		"gh  alias set ap x",
+		"gh alias\tset ap x",
+	} {
+		if !denied(cmd) {
+			t.Errorf("%q: no coarse rule denies it", cmd)
+		}
+	}
+	for _, cmd := range []string{
+		"gh run view --job 99 --log-failed",
+		"gh run view 123 --log-failed",
+		"gh api 'repos/{owner}/{repo}/commits/0123abc/check-runs' --jq .total_count",
+		"gh api 'repos/{owner}/{repo}/actions/runs/123/jobs' --jq .jobs",
+		"gh api 'repos/{owner}/{repo}/pulls/12' --jq .head.sha",
+		"gh api 'repos/{owner}/{repo}/pulls?head={owner}:feature/x'",
+		"gh api 'repos/{owner}/{repo}/commits/{branch}/check-runs'",
+		"gh api 'repos/{owner}/{repo}/rules/branches/main'",
+		"gh api 'repos/{owner}/{repo}/actions/jobs/99/logs'",
+		"gh api 'repos/{owner}/{repo}/pulls/12/files' --paginate --slurp",
+		"gh api 'repos/{owner}/{repo}/actions/runs/1/jobs' -q .jobs --silent",
+	} {
+		if denied(cmd) {
+			t.Errorf("%q: a coarse rule denies a read", cmd)
+		}
+	}
+}
+
+// claudeMatches models Claude Code's matching of a Bash rule against a
+// command, as its documentation describes it: * stands for any text,
+// and a trailing " *" also matches the bare command. It is a model for
+// these tests, not Claude Code's matcher, which also splits compound
+// commands and reads past some prefixes.
+func claudeMatches(rule, cmd string) bool {
+	body, ok := strings.CutPrefix(rule, "Bash(")
+	if !ok {
+		return false
+	}
+	body = strings.TrimSuffix(body, ")")
+	if strings.HasSuffix(body, " *") && cmd == strings.TrimSuffix(body, " *") {
+		return true
+	}
+	re := "(?s)^" + strings.ReplaceAll(regexp.QuoteMeta(body), `\*`, ".*") + "$"
+	return regexp.MustCompile(re).MatchString(cmd)
+}
+
+// The CI reads a session's settings allow (CIReads) let through the
+// commands a worker reads its CI with, which the guard and the coarse
+// denies allow too; and every write, other repository or endpoint they
+// would match is denied by the coarse copy or the guard, which run
+// first (ar-s44dcoz5).
+func TestCIReads(t *testing.T) {
+	t.Parallel()
+	top, p := repo(t)
+	coarse := Coarse(p)
+	allowedBy := func(rules []string, cmd string) string {
+		for _, r := range rules {
+			if claudeMatches(r, cmd) {
+				return r
+			}
+		}
+		return ""
+	}
+	decide := func(cmd string) Verdict {
+		c := bash(top, cmd)
+		c.Repo = "example/aries"
+		return p.Decide(c, Headless)
+	}
+	for _, cmd := range []string{
+		"gh run view 123",
+		"gh run view 123 --log-failed",
+		"gh run view --job 99 --log-failed",
+		"gh run view --job 99 --log",
+		"gh run view 123 --log-failed --repo example/aries",
+		"gh api 'repos/{owner}/{repo}/actions/runs/123'",
+		"gh api 'repos/{owner}/{repo}/actions/runs/123/jobs'",
+		"gh api 'repos/{owner}/{repo}/actions/runs/123/jobs' --jq .jobs",
+		"gh api 'repos/{owner}/{repo}/actions/jobs/99'",
+		"gh api 'repos/{owner}/{repo}/actions/jobs/99/logs'",
+		"gh api 'repos/{owner}/{repo}/commits/0123abc/check-runs'",
+		"gh api 'repos/{owner}/{repo}/commits/{branch}/check-runs'",
+		"gh api 'repos/{owner}/{repo}/commits/{branch}/check-runs' --jq .total_count",
+		"gh api 'repos/{owner}/{repo}/commits/0123abc/status'",
+		"gh api 'repos/{owner}/{repo}/rules/branches/main'",
+	} {
+		if allowedBy(CIReads, cmd) == "" {
+			t.Errorf("%q: no CI read allows it", cmd)
+		}
+		if r := allowedBy(coarse, cmd); r != "" {
+			t.Errorf("%q: the coarse rule %q denies it", cmd, r)
+		}
+		if v := decide(cmd); v.Answer != Allow {
+			t.Errorf("%q: guard %s (%s): %s; want allow", cmd, v.Answer, v.Rule, v.Reason)
+		}
+	}
+	for _, cmd := range []string{
+		// A write.
+		"gh api 'repos/{owner}/{repo}/actions/runs/123/rerun' -X POST",
+		"gh api 'repos/{owner}/{repo}/actions/runs/123/rerun-failed-jobs' --method POST",
+		"gh api 'repos/{owner}/{repo}/actions/runs/123' -X DELETE",
+		"gh api 'repos/{owner}/{repo}/actions/runs/123/cancel' -f x=y",
+		"gh api 'repos/{owner}/{repo}/actions/jobs/99/rerun' -F x=1",
+		"gh api 'repos/{owner}/{repo}/commits/0123abc/check-runs' --input run.json",
+		"gh api 'repos/{owner}/{repo}/commits/0123abc/statuses' -f state=success",
+		"gh api 'repos/{owner}/{repo}/commits/0123abc/comments' -f body=x",
+		"gh api 'repos/{owner}/{repo}/actions/runs/1' -H 'X-HTTP-Method-Override: DELETE'",
+		"gh api 'repos/{owner}/{repo}/actions/runs/123/rerun'",
+		// Another repository or endpoint.
+		"gh api 'repos/{owner}/{repo}/actions/runs/1/../../../../alice/aries/pulls'",
+		"gh api 'repos/{owner}/{repo}/actions/runs/1' 'repos/alice/aries/pulls/1'",
+		"gh api 'repos/{owner}/{repo}/actions/runs/1' repos/alice/aries/pulls/1",
+		"gh api 'repos/{owner}/{repo}/commits/main/check-runs'",
+		"gh api 'repos/{owner}/{repo}/actions/runs/1' --hostname example.com",
+		"gh run view 123 --repo alice/aries",
+		"gh run view 123 -R alice/aries --log-failed",
+		"gh run view --job 99 --repo=example/other --log",
+		"gh run view -vR alice/aries 1",
+		"gh run view 1 -wRalice/aries --log",
+		"gh run view -cR alice/aries 1",
+		"gh run view 1 $X alice/aries",
+		"gh run view -j -- -Ralice/aries --log-failed",
+		"gh run view https://github.com/alice/aries/actions/runs/1",
+		"gh run view ../../../../alice/x/actions/runs/1",
+		"gh run view --job ../../../../alice/x/actions/jobs/1 --log",
+		"gh run view --job=../../alice/x/actions/jobs/1 --log",
+		"gh api 'repos/{owner}/{repo}/actions/runs/1/../../../../../alice/x/pulls'",
+		"gh run view 1 -j -j \"${X:--Ralice/aries}\"",
+		"GH_REPO=alice/aries gh run view 1 --log",
+	} {
+		if allowedBy(CIReads, cmd) == "" {
+			continue // the classifier, not these rules, decides it
+		}
+		if allowedBy(coarse, cmd) != "" {
+			continue
+		}
+		if v := decide(cmd); v.Answer != Deny {
+			t.Errorf("%q: a CI read allows it, and neither the coarse copy nor the guard denies it (guard: %s)", cmd, v.Answer)
+		}
+	}
+}

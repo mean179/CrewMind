@@ -1,0 +1,311 @@
+attribute aries.claims event
+attribute aries.claims reason
+attribute aries.claims.held project
+attribute aries.clock.steps direction
+attribute aries.connections project
+attribute aries.connections.dropped reason
+attribute aries.control.writes op
+attribute aries.control.writes result
+attribute aries.gate.wait.duration kind
+attribute aries.gate.wait.duration project
+attribute aries.gates event
+attribute aries.gates kind
+attribute aries.handshakes result
+attribute aries.https.cert.reloads result
+attribute aries.https.connections.refused reason
+attribute aries.https.key_proofs result
+attribute aries.https.tokens result
+attribute aries.https.upgrades reason
+attribute aries.https.upgrades result
+attribute aries.issue.cycle.duration project
+attribute aries.issue.cycle.duration type
+attribute aries.issue.landing.duration project
+attribute aries.issue.landing.duration type
+attribute aries.issue.queue.duration project
+attribute aries.issue.queue.duration type
+attribute aries.issues project
+attribute aries.issues status
+attribute aries.issues.closed project
+attribute aries.issues.closed reason
+attribute aries.issues.closed type
+attribute aries.issues.ready project
+attribute aries.issues.reopened project
+attribute aries.issues.reopened reason
+attribute aries.issues.reopened type
+attribute aries.keys_file.writes result
+attribute aries.limit.refusals limit
+attribute aries.locks event
+attribute aries.project.requests project
+attribute aries.project.requests result_class
+attribute aries.request.duration op
+attribute aries.request.duration result
+attribute aries.store.commits.unresolved project
+attribute aries.store.open.duration migrated
+attribute aries.store.write.duration project
+attribute aries.store.write.retries project
+attribute aries.telemetry.dropped signal
+attribute aries.usage.tokens kind
+attribute aries.usage.tokens model
+attribute aries.usage.tokens project
+instrument aries.claims aries_claims_total
+instrument aries.claims.held aries_claims_held
+instrument aries.clock.behind aries_clock_behind_seconds
+instrument aries.clock.steps aries_clock_steps_total
+instrument aries.connections aries_connections
+instrument aries.connections.dropped aries_connections_dropped_total
+instrument aries.control.writes aries_control_writes_total
+instrument aries.db.pool.conns aries_db_pool_conns
+instrument aries.db.pool.in_use aries_db_pool_in_use
+instrument aries.db.pool.waits aries_db_pool_waits_total
+instrument aries.gate.wait.duration aries_gate_wait_duration_seconds
+instrument aries.gates aries_gates_total
+instrument aries.handshakes aries_handshakes_total
+instrument aries.https.cert.reloads aries_https_cert_reloads_total
+instrument aries.https.connections aries_https_connections
+instrument aries.https.connections.refused aries_https_connections_refused_total
+instrument aries.https.key_proofs aries_https_key_proofs_total
+instrument aries.https.tls_handshakes.failed aries_https_tls_handshakes_failed_total
+instrument aries.https.tokens aries_https_tokens_total
+instrument aries.https.upgrades aries_https_upgrades_total
+instrument aries.issue.cycle.duration aries_issue_cycle_duration_seconds
+instrument aries.issue.landing.duration aries_issue_landing_duration_seconds
+instrument aries.issue.queue.duration aries_issue_queue_duration_seconds
+instrument aries.issues aries_issues
+instrument aries.issues.closed aries_issues_closed_total
+instrument aries.issues.ready aries_issues_ready
+instrument aries.issues.reopened aries_issues_reopened_total
+instrument aries.keys_file.last_write.time aries_keys_file_last_write_time_seconds
+instrument aries.keys_file.writes aries_keys_file_writes_total
+instrument aries.limit.refusals aries_limit_refusals_total
+instrument aries.lock.wait.duration aries_lock_wait_duration_seconds
+instrument aries.locks aries_locks_total
+instrument aries.project.requests aries_project_requests_total
+instrument aries.reaper.duration aries_reaper_duration_seconds
+instrument aries.reaper.last_run.time aries_reaper_last_run_time_seconds
+instrument aries.request.duration aries_request_duration_seconds
+instrument aries.store.commits.unresolved aries_store_commits_unresolved_total
+instrument aries.store.open.duration aries_store_open_duration_seconds
+instrument aries.store.write.duration aries_store_write_duration_seconds
+instrument aries.store.write.retries aries_store_write_retries_total
+instrument aries.stores.open aries_stores_open
+instrument aries.telemetry.dropped aries_telemetry_dropped_total
+instrument aries.usage.tokens aries_usage_tokens_total
+span access.sweep
+span clock.check
+span control.reload
+span handshake
+span keys_file.write
+span reaper
+span store.migrate
+span store.open
+span store.write.attempt
+span store.write.wait
+span-key attempt
+span-key changed
+span-key migrated
+span-key op
+span-key outcome
+span-key principal
+span-key project
+span-key protocol
+span-key result
+span-key session
+value aries.claims event expire
+value aries.claims event release
+value aries.claims event renew
+value aries.claims event take
+value aries.claims reason archived
+value aries.claims reason disabled
+value aries.claims reason membership
+value aries.claims reason none
+value aries.clock.steps direction backward
+value aries.clock.steps direction forward
+value aries.connections.dropped reason access
+value aries.connections.dropped reason archived
+value aries.connections.dropped reason disabled
+value aries.connections.dropped reason expired
+value aries.connections.dropped reason idle
+value aries.connections.dropped reason key
+value aries.connections.dropped reason limit
+value aries.connections.dropped reason membership
+value aries.connections.dropped reason signin
+value aries.control.writes result acceptance
+value aries.control.writes result auth
+value aries.control.writes result busy
+value aries.control.writes result conflict
+value aries.control.writes result cycle
+value aries.control.writes result exists
+value aries.control.writes result failed
+value aries.control.writes result forbidden
+value aries.control.writes result invalid
+value aries.control.writes result not_found
+value aries.control.writes result ok
+value aries.control.writes result stale
+value aries.control.writes result unavailable
+value aries.control.writes result version
+value aries.gate.wait.duration kind ci
+value aries.gate.wait.duration kind human
+value aries.gates event added
+value aries.gates event failed
+value aries.gates event passed
+value aries.gates event rearmed
+value aries.gates event waived
+value aries.gates kind ci
+value aries.gates kind human
+value aries.handshakes result acceptance
+value aries.handshakes result auth
+value aries.handshakes result busy
+value aries.handshakes result conflict
+value aries.handshakes result cycle
+value aries.handshakes result exists
+value aries.handshakes result failed
+value aries.handshakes result forbidden
+value aries.handshakes result invalid
+value aries.handshakes result not_found
+value aries.handshakes result ok
+value aries.handshakes result stale
+value aries.handshakes result unavailable
+value aries.handshakes result version
+value aries.https.cert.reloads result failed
+value aries.https.cert.reloads result ok
+value aries.https.connections.refused reason addrs_full
+value aries.https.connections.refused reason limit
+value aries.https.connections.refused reason untrusted
+value aries.https.key_proofs result bad_proof
+value aries.https.key_proofs result disabled
+value aries.https.key_proofs result failed
+value aries.https.key_proofs result invalid
+value aries.https.key_proofs result key_ended
+value aries.https.key_proofs result ok
+value aries.https.key_proofs result unknown_key
+value aries.https.key_proofs result url
+value aries.https.tokens result dpop_busy
+value aries.https.tokens result dpop_key
+value aries.https.tokens result dpop_malformed
+value aries.https.tokens result dpop_missing
+value aries.https.tokens result dpop_replayed
+value aries.https.tokens result dpop_request
+value aries.https.tokens result dpop_signature
+value aries.https.tokens result dpop_time
+value aries.https.tokens result dpop_token
+value aries.https.tokens result ok
+value aries.https.tokens result token_bearer
+value aries.https.tokens result token_ended
+value aries.https.tokens result token_missing
+value aries.https.tokens result token_no_login
+value aries.https.tokens result token_scheme
+value aries.https.tokens result token_unknown
+value aries.https.upgrades reason auth_failures
+value aries.https.upgrades reason bad_request
+value aries.https.upgrades reason none
+value aries.https.upgrades reason origin
+value aries.https.upgrades reason token
+value aries.https.upgrades result ok
+value aries.https.upgrades result refused
+value aries.issue.cycle.duration type bug
+value aries.issue.cycle.duration type chore
+value aries.issue.cycle.duration type epic
+value aries.issue.cycle.duration type feature
+value aries.issue.cycle.duration type gate
+value aries.issue.cycle.duration type task
+value aries.issue.landing.duration type bug
+value aries.issue.landing.duration type chore
+value aries.issue.landing.duration type epic
+value aries.issue.landing.duration type feature
+value aries.issue.landing.duration type gate
+value aries.issue.landing.duration type task
+value aries.issue.queue.duration type bug
+value aries.issue.queue.duration type chore
+value aries.issue.queue.duration type epic
+value aries.issue.queue.duration type feature
+value aries.issue.queue.duration type gate
+value aries.issue.queue.duration type task
+value aries.issues status blocked
+value aries.issues status closed
+value aries.issues status deferred
+value aries.issues status in_progress
+value aries.issues status open
+value aries.issues.closed reason forced
+value aries.issues.closed reason landed
+value aries.issues.closed type bug
+value aries.issues.closed type chore
+value aries.issues.closed type epic
+value aries.issues.closed type feature
+value aries.issues.closed type gate
+value aries.issues.closed type task
+value aries.issues.reopened reason check_failed
+value aries.issues.reopened type bug
+value aries.issues.reopened type chore
+value aries.issues.reopened type epic
+value aries.issues.reopened type feature
+value aries.issues.reopened type gate
+value aries.issues.reopened type task
+value aries.keys_file.writes result failed
+value aries.keys_file.writes result ok
+value aries.limit.refusals limit auth_failures_per_minute
+value aries.limit.refusals limit conns_per_principal
+value aries.limit.refusals limit conns_per_server
+value aries.limit.refusals limit control_writes_per_second
+value aries.limit.refusals limit dpop_proofs_per_server
+value aries.limit.refusals limit grants_per_principal
+value aries.limit.refusals limit grants_per_trust_rule
+value aries.limit.refusals limit handshake_sockets
+value aries.limit.refusals limit handshakes_per_principal
+value aries.limit.refusals limit hours_per_day
+value aries.limit.refusals limit https_conns_per_addr
+value aries.limit.refusals limit https_conns_per_server
+value aries.limit.refusals limit https_new_conns_per_minute
+value aries.limit.refusals limit identities_per_principal
+value aries.limit.refusals limit invites_per_server
+value aries.limit.refusals limit keys_per_principal
+value aries.limit.refusals limit lock_waits_per_principal
+value aries.limit.refusals limit locks_per_project
+value aries.limit.refusals limit members_per_project
+value aries.limit.refusals limit open_stores_per_server
+value aries.limit.refusals limit plans_per_project
+value aries.limit.refusals limit prices_per_project
+value aries.limit.refusals limit principals_per_server
+value aries.limit.refusals limit projects_per_server
+value aries.limit.refusals limit signins_pending_per_addr
+value aries.limit.refusals limit signins_pending_per_server
+value aries.limit.refusals limit telemetry.max_requests
+value aries.limit.refusals limit trust_rules_per_principal
+value aries.limit.refusals limit trust_rules_per_server
+value aries.limit.refusals limit usage_per_day
+value aries.limit.refusals limit waiters_per_lock
+value aries.limit.refusals limit workload_tokens_per_server
+value aries.limit.refusals limit writes_per_second
+value aries.locks event acquire
+value aries.locks event expire
+value aries.locks event grant
+value aries.locks event leave
+value aries.locks event release
+value aries.locks event renew
+value aries.locks event wait
+value aries.project.requests result_class error
+value aries.project.requests result_class ok
+value aries.project.requests result_class refused
+value aries.request.duration result acceptance
+value aries.request.duration result auth
+value aries.request.duration result busy
+value aries.request.duration result conflict
+value aries.request.duration result cycle
+value aries.request.duration result exists
+value aries.request.duration result failed
+value aries.request.duration result forbidden
+value aries.request.duration result invalid
+value aries.request.duration result not_found
+value aries.request.duration result ok
+value aries.request.duration result stale
+value aries.request.duration result unavailable
+value aries.request.duration result version
+value aries.store.open.duration migrated false
+value aries.store.open.duration migrated true
+value aries.telemetry.dropped signal logs
+value aries.telemetry.dropped signal metrics
+value aries.telemetry.dropped signal traces
+value aries.usage.tokens kind cache_read
+value aries.usage.tokens kind cache_write
+value aries.usage.tokens kind cache_write_1h
+value aries.usage.tokens kind input
+value aries.usage.tokens kind output

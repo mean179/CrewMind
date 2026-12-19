@@ -17,9 +17,9 @@ if [[ "$CREWMIND_SKIP_BUILD" == "1" ]]; then
   exit 0
 fi
 
-source_dir="$(_expand_home "${ARIES_SRC:-${CREWMIND_ROOT}/../aries-0.12.0}")"
+source_dir="$(_expand_home "${ARIES_SRC:-${CREWMIND_ROOT}/third_party/aries}")"
 [[ -f "${source_dir}/go.mod" ]] || die "Aries source not found at ${source_dir}; set ARIES_SRC or CREWMIND_SKIP_BUILD=1"
-[[ -d "${source_dir}/cmd/aries" && -d "${source_dir}/cmd/ariesd" ]] || die "${source_dir} does not look like an Aries 0.12 checkout"
+[[ -d "${source_dir}/cmd/aries" && -d "${source_dir}/cmd/ariesd" ]] || die "${source_dir} does not look like an Aries 0.12 source tree"
 need go "install Go 1.27 or set CREWMIND_SKIP_BUILD=1"
 
 info "building aries from ${source_dir}"

@@ -23,7 +23,7 @@ else
   fi
 fi
 
-source_dir="$(_expand_home "${ARIES_SRC:-${CREWMIND_ROOT}/../aries-0.12.0}")"
+source_dir="$(_expand_home "${ARIES_SRC:-${CREWMIND_ROOT}/third_party/aries}")"
 if [[ -f "${source_dir}/go.mod" ]]; then
   ok "Aries source: ${source_dir}"
 else

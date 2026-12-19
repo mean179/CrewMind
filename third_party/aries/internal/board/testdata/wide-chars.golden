@@ -1,0 +1,14 @@
+aries demo                                                             live
+Ready 2                               Held 1
+> ar-r1 P1 修复解析器中的错误并补充…    ar-h1 P0 alice/セッショ … 42m Café…
+  ar-r2 P2 [overlaps ar-h1] Ship th…
+
+Blocked 1
+  ar-b1 P2 [by ar-r1 +1] 日本語のタ…
+Events
+  12:00:01 bob/cli claim.take ar-h1
+  12:00:02 bob/cli issue.close ar-x9
+
+
+
+j/k move  enter open  r refresh  ? help  q quit

@@ -1,0 +1,30 @@
+# A Prometheus that scrapes one Aries server and loads the alert
+# rules: an example that is tested, not a product (docs/server.md,
+# Observability). The Docker test server's `prometheus` profile runs it
+# as it is here, which is how the rules are known to load and to
+# evaluate against a real ariesd.
+#
+# It runs on the server itself, since ariesd's endpoint answers on
+# loopback only. The job name is the one alerts.yaml selects by; a test in
+# internal/telemetry fails if they differ.
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - alerts.yaml
+  - alerts-sextant.yaml
+
+scrape_configs:
+  # `telemetry: listen: 127.0.0.1:9464` in ariesd's config.
+  - job_name: ariesd
+    static_configs:
+      - targets: ["127.0.0.1:9464"]
+  # Sextant's own listener, at its default (`listen:` in sextant.yaml);
+  # alerts-sextant.yaml selects by this job name. A server with no Sextant
+  # leaves it unreachable and loses nothing, since no rule watches `up`
+  # for it.
+  - job_name: sextant
+    static_configs:
+      - targets: ["127.0.0.1:9466"]

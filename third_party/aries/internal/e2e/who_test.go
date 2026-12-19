@@ -1,0 +1,50 @@
+package e2e
+
+import (
+	"slices"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/ariesworx/aries/internal/proto"
+)
+
+// Two sessions of one person, under two harnesses, show up in `aries who`
+// for another, with the claim the first holds.
+func TestWhoListsSessions(t *testing.T) {
+	t.Parallel()
+	// The store's clock stands still, so every session was "seen just
+	// now": on the real one, a machine that takes a minute over these
+	// commands saw the first "1m ago".
+	clk := &clock{t: time.Now().UTC()}
+	w := newWorld(t, daemonOpts{now: clk.now})
+	alice, bob := w.newUser("alice", ""), w.newUser("bob", "")
+
+	alice.env = map[string]string{"ARIES_SESSION": "s-one", "CLAUDECODE": "1"}
+	id := strings.TrimSpace(alice.ok("create", "Wire the registry"))
+	alice.ok("start", id)
+	alice.env = map[string]string{"ARIES_SESSION": "s-two", "GEMINI_CLI": "1"}
+	alice.ok("ready")
+
+	got := decode[proto.WhoResult](t, bob.ok("who", "--json"))
+	var rows []string
+	for _, a := range got.Agents {
+		rows = append(rows, a.Principal+"/"+a.Session+" "+a.Machine+" "+a.Harness+" "+strings.Join(a.Claims, ","))
+	}
+	slices.Sort(rows)
+	want := []string{"alice/s-one laptop-test claude-code " + id, "alice/s-two laptop-test gemini ", "bob/cli laptop-test  "}
+	if !slices.Equal(rows, want) {
+		t.Fatalf("who --json agents:\n%q\nwant\n%q", rows, want)
+	}
+
+	out := bob.ok("who")
+	for _, line := range []string{
+		"alice/s-one on laptop-test (claude-code) seen just now, holds " + id,
+		"alice/s-two on laptop-test (gemini) seen just now",
+		"bob/cli on laptop-test seen just now",
+	} {
+		if !strings.Contains(out, line+"\n") {
+			t.Errorf("aries who lacks %q:\n%s", line, out)
+		}
+	}
+}

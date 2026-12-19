@@ -1,0 +1,222 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "aries prime --hook"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "aries usage --hook",
+            "async": true,
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "aries usage --hook",
+            "async": true,
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "aries usage --hook",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "out=$(aries guard --hook) && case \"$out\" in \"\"|\"{\"*\"}\") printf '%s\\n' \"$out\";; *) false;; esac || { u=; for d in \"${CLAUDE_PROJECT_DIR:-.}\" \"$(git rev-parse --show-toplevel 2>/dev/null)\" \"$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)/..\"; do if [ -f \"$d/.aries/guard.yaml\" ] || [ -f \"$d/.aries.yaml\" ]; then u=1; fi; done; if [ -n \"$u\" ]; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"aries guard did not run: the aries on PATH is missing, failed, or predates guard, and this repository uses the guard, so nothing runs. fix: stop, and tell the person to install or upgrade aries (aries upgrade), or to run aries setup claude-code --write\"},\"systemMessage\":\"aries guard did not run, so this repository refuses the shell and file tools. fix: install or upgrade aries (aries upgrade), or run aries setup claude-code --write\"}'; else echo '{\"systemMessage\":\"aries guard did not run: the aries on PATH is missing, failed, or predates guard; the permission rules of Claude Code still apply. fix: install or upgrade aries (aries upgrade)\"}'; fi; }",
+            "timeout": 5,
+            "onFailure": "block"
+          }
+        ]
+      }
+    ]
+  },
+  "permissions": {
+    "allow": [
+      "Bash(gh run view *)",
+      "Bash(gh api 'repos/{owner}/{repo}/actions/runs/*)",
+      "Bash(gh api 'repos/{owner}/{repo}/actions/jobs/*)",
+      "Bash(gh api 'repos/{owner}/{repo}/commits/*)",
+      "Bash(gh api 'repos/{owner}/{repo}/rules/branches/main')"
+    ],
+    "deny": [
+      "Read(//**/.ssh/**)",
+      "Read(//proc/**/environ)",
+      "Bash(gh pr merge *)",
+      "Bash(gh api -*)",
+      "Bash(gh api graphql*)",
+      "Bash(gh api * -X*)",
+      "Bash(gh api * --method*)",
+      "Bash(gh api * -f*)",
+      "Bash(gh api * -F*)",
+      "Bash(gh api * --field*)",
+      "Bash(gh api * --raw-field*)",
+      "Bash(gh api * -H*)",
+      "Bash(gh api * --header*)",
+      "Bash(gh api * --input*)",
+      "Bash(gh api * --hostname*)",
+      "Bash(gh api * -i*)",
+      "Bash(gh api * --include*)",
+      "Bash(gh api *$*)",
+      "Bash(gh api *`*)",
+      "Bash(gh api *,*)",
+      "Bash(gh api *..*)",
+      "Bash(gh api * *?*)",
+      "Bash(gh api * *[*)",
+      "Bash(gh api * *'*)",
+      "Bash(gh api *\"*)",
+      "Bash(gh api *\\*)",
+      "Bash(gh api '-*)",
+      "Bash(gh api ''*)",
+      "Bash(gh api *\t*)",
+      "Bash(gh api\t*)",
+      "Bash(gh\t*)",
+      "Bash(gh \\*)",
+      "Bash(gh\\*)",
+      "Bash(gh api\\*)",
+      "Bash(gh  *)",
+      "Bash(gh alias\t*)",
+      "Bash(gh alias *)",
+      "Bash(git push --force*)",
+      "Bash(git push * --force*)",
+      "Bash(git push * +*)",
+      "Bash(git push -f*)",
+      "Bash(git push * -f*)",
+      "Bash(git push --force-with-lease*)",
+      "Bash(git push * --force-with-lease*)",
+      "Bash(git push --force-if-includes*)",
+      "Bash(git push * --force-if-includes*)",
+      "Bash(git push --mirror*)",
+      "Bash(git push * --mirror*)",
+      "Bash(git push --delete*)",
+      "Bash(git push * --delete*)",
+      "Bash(git push -d*)",
+      "Bash(git push * -d*)",
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push *:main)",
+      "Bash(git push *:main *)",
+      "Bash(git push *:refs/heads/main)",
+      "Bash(git push *:refs/heads/main *)",
+      "Bash(git push --all*)",
+      "Bash(git push * --all*)",
+      "Bash(git -c alias.*)",
+      "Bash(git * -c alias.*)",
+      "Bash(find -exec*)",
+      "Bash(find * -exec*)",
+      "Bash(find -execdir*)",
+      "Bash(find * -execdir*)",
+      "Bash(find -ok*)",
+      "Bash(find * -ok*)",
+      "Bash(find -okdir*)",
+      "Bash(find * -okdir*)",
+      "Bash(find -delete*)",
+      "Bash(find * -delete*)",
+      "Bash(find -fprint*)",
+      "Bash(find * -fprint*)",
+      "Bash(find -fprint0*)",
+      "Bash(find * -fprint0*)",
+      "Bash(find -fprintf*)",
+      "Bash(find * -fprintf*)",
+      "Bash(find -fls*)",
+      "Bash(find * -fls*)",
+      "Bash(sed -i*)",
+      "Bash(sed * -i*)",
+      "Bash(sed -I*)",
+      "Bash(sed * -I*)",
+      "Bash(sed --in-place*)",
+      "Bash(sed * --in-place*)",
+      "Bash(sudo *)",
+      "Bash(doas *)",
+      "Bash(su *)",
+      "Edit(.claude/**)",
+      "Edit(.mcp.json)",
+      "Edit(.aries/guard.yaml)",
+      "Edit(internal/release/keys.go)",
+      "Bash(git -c user.*)",
+      "Bash(git * -c user.*)",
+      "Bash(git -c author.*)",
+      "Bash(git * -c author.*)",
+      "Bash(git -c committer.*)",
+      "Bash(git * -c committer.*)",
+      "Bash(git -c gpg.*)",
+      "Bash(git * -c gpg.*)",
+      "Bash(git -c commit.gpgsign*)",
+      "Bash(git * -c commit.gpgsign*)",
+      "Bash(git -c include*)",
+      "Bash(git * -c include*)",
+      "Bash(git commit --author*)",
+      "Bash(git commit * --author*)",
+      "Bash(git commit --gpg-sign*)",
+      "Bash(git commit * --gpg-sign*)",
+      "Bash(git commit --no-gpg-sign*)",
+      "Bash(git commit * --no-gpg-sign*)",
+      "Bash(git commit -S*)",
+      "Bash(git commit * -S*)",
+      "Bash(git send-pack *)",
+      "Bash(git http-push *)",
+      "Bash(git subtree push *)",
+      "Bash(gh repo create *)",
+      "Bash(gh repo fork *)",
+      "Edit(.git/**)",
+      "Bash(git -c remote.*)",
+      "Bash(git * -c remote.*)",
+      "Bash(git -c url.*)",
+      "Bash(git * -c url.*)",
+      "Bash(git remote add *)",
+      "Bash(git remote set-url *)",
+      "Bash(git remote rename *)",
+      "Bash(git remote remove *)",
+      "Bash(git remote rm *)",
+      "Bash(aries setup *)",
+      "Bash(aries prime --hook*)",
+      "Bash(aries prime * --hook*)",
+      "Bash(aries lock run *)",
+      "Bash(aries land *)",
+      "Bash(aries pull-job *)",
+      "Bash(aries admin *)",
+      "Bash(aries upgrade *)",
+      "Bash(aries dispatch run *)",
+      "Bash(aries dispatch stop *)",
+      "Bash(aries dispatch key *)",
+      "Bash(aries dispatch slot *)",
+      "Bash(aries gate pass *)",
+      "Bash(aries gate waive *)",
+      "Bash(aries gate rearm *)",
+      "Bash(aries workflow set *)",
+      "Bash(aries start --force*)",
+      "Bash(aries start * --force*)",
+      "Bash(aries away *)",
+      "Bash(aries resolve *)",
+      "Bash(aries logout *)"
+    ]
+  }
+}

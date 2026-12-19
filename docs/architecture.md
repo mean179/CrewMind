@@ -79,6 +79,7 @@ flowchart LR
 ## 初版取舍
 
 - 单协调节点 + 单 CrewMind 项目，使用 `control_schema` 管理多 principal。
+- Aries 0.12.0 源码直接 vendoring 在 `third_party/aries/`，构建可复现，不需要额外的同级源码目录。
 - 本地用户态 PostgreSQL，避免改系统服务；端口、数据与密码文件都在 `.runtime/`。
 - `ariesd serve` 是唯一自建运行时进程，不增加守护进程或消息队列。
 - 初版用人类 `aries land` 完成 GitHub 到 Aries 的落地确认。

@@ -1,0 +1,35 @@
+name: vuln
+# A weekly check of main for what changes without a code change: a new
+# advisory against a dependency or the Go standard library (govulncheck,
+# which CI and the release build also run), and a Postgres minor release
+# newer than the pin, or a major version the store opens reaching its end
+# of life (postgres). A scheduled run that fails opens an issue, or
+# comments on the one still open, so a finding does not wait on whoever
+# reads the failure email.
+on:
+  schedule:
+    - cron: '0 6 * * 1'  # Mondays 06:00 UTC
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  # As ci.yml; setup-go sets GOTOOLCHAIN=local itself.
+  GOFLAGS: -mod=readonly
+
+jobs:
+  govulncheck:
+    runs-on: ubuntu-24.04
+    # A hang ends here, not at GitHub's six hours. The one run read took
+    # 28 s, and the same step in ci.yml at most 39 s
+    # (docs/design/ci-analysis.md, §3.1 and §3.4).
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: govulncheck
+        # Pinned by the tools module's go.mod and go.sum.
+        run: go tool -modfile=internal/tools/pin/go.mod govulncheck ./...

@@ -22,7 +22,7 @@ cd /home/aaa/Documents/Task/CrewMind
 cp .env.example .env
 ```
 
-若 Aries 源码不在 `/home/aaa/Documents/Task/aries-0.12.0`，修改 `.env` 中的 `ARIES_SRC`。若不想用自动发现，显式设置：
+仓库已内置 Aries 0.12.0 源码，默认从 `third_party/aries/` 构建。需要改用其他 checkout 时，在 `.env` 中设置 `ARIES_SRC`。若不想用自动发现，显式设置：
 
 ```bash
 CREWMIND_PUBLIC_URL=https://<coordinator>.<tailnet>.ts.net

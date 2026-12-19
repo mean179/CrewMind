@@ -36,7 +36,7 @@ bin/crewmind up
 bin/crewmind status
 ```
 
-`init` 会从相邻的 `../aries-0.12.0` 构建 `aries` / `ariesd`，初始化 `.runtime/` 下的 PostgreSQL 与 Aries 项目，并生成一个 bootstrap 管理员密钥。默认访问路径是：
+`init` 会从仓库内置的 `third_party/aries/` 构建 `aries` / `ariesd`，初始化 `.runtime/` 下的 PostgreSQL 与 Aries 项目，并生成一个 bootstrap 管理员密钥。默认访问路径是：
 
 ```text
 https://<tailscale-magicdns-name>  ──►  127.0.0.1:8443 (ariesd proxy mode)
@@ -92,6 +92,7 @@ docs/                            架构、快速开始、演示 runbook、运维
 prompts/                          Planner prompt 与 Agent 工作协议
 scripts/                          初始化、启停、身份、接入、验证脚本
 tests/                            静态一致性检查
+third_party/aries/               vendored Aries 0.12.0 源码
 ```
 
 ## 当前边界
@@ -99,4 +100,8 @@ tests/                            静态一致性检查
 - DSH 的 MCP 配置因不同版本而异，脚本生成一份可直接合并的 JSON 片段，不自动改写其配置。
 - 初版使用“人类合并后运行 `aries land`”完成落地；GitHub Actions 的 `ci-landed` service principal 留作下一阶段。
 - 多机演示依赖同一 tailnet 的 MagicDNS 与 HTTPS 证书；外部 TLS 代理可通过 `CREWMIND_TAILSCALE_SERVE=0` 和 `CREWMIND_PUBLIC_URL` 接入。
+
+## 许可
+
+CrewMind 使用 GNU AGPL v3，见 [LICENSE](LICENSE)。Aries 0.12.0 的原始源码及其 `AGPL-3.0-only` 许可与版权声明完整保留在 [third_party/aries/LICENSE](third_party/aries/LICENSE)，版权归 Ariesworx LLC 及贡献者所有。
 

@@ -1,0 +1,15 @@
+{
+  "name": "aries",
+  "description": "Claude Code plugins for running Aries, from the Aries repository",
+  "owner": {
+    "name": "Aries maintainers",
+    "url": "https://github.com/ariesworx/aries"
+  },
+  "plugins": [
+    {
+      "name": "aries-ops",
+      "source": "./plugins/aries-ops",
+      "description": "Deploy and run an Aries server by the guides, from the operator's workstation, with every change shown and approved first"
+    }
+  ]
+}

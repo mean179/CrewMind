@@ -44,6 +44,13 @@ contains "$ROOT/prompts/split-task-plan.md" "\`gate\`" "planner prompt can add h
 contains "$ROOT/prompts/split-task-plan.md" "不要写实现代码" "planner prompt keeps planning and execution separate"
 contains "$ROOT/prompts/worker-protocol.md" "git commit --trailer \"Aries:" "worker protocol requires Aries commit trailer"
 
+if [[ -f "$ROOT/third_party/aries/go.mod" && -f "$ROOT/third_party/aries/LICENSE" && -d "$ROOT/third_party/aries/cmd/aries" && -d "$ROOT/third_party/aries/cmd/ariesd" ]]; then
+  pass "Aries 0.12.0 source and license are vendored"
+else
+  fail "vendored Aries source is incomplete"
+fi
+contains "$ROOT/scripts/build-aries.sh" "third_party/aries" "build defaults to vendored Aries source"
+
 if python_bin="$(command -v python3 2>/dev/null)"; then
   if "$python_bin" -m json.tool "$ROOT/deploy/mcp/aries.mcp.json" >/dev/null; then
     pass "DSH MCP template is valid JSON"

@@ -1,0 +1,78 @@
+# Where an Aries server keeps its files, for the AppArmor profiles of
+# ariesd (/etc/apparmor.d/ariesd, abstractions/ariesd-admin, and
+# ariesd-stdio with SSH on or ariesd-default with SSH off). Install this
+# file as
+# /etc/apparmor.d/tunables/ariesd.
+#
+# The values are those of docs/server.md. If you moved something, change
+# it here and nowhere else, then reload the profiles:
+#
+#   apparmor_parser -r /etc/apparmor.d/ariesd
+#   apparmor_parser -r /etc/apparmor.d/ariesd-stdio    # with SSH on
+#   apparmor_parser -r /etc/apparmor.d/ariesd-default  # with SSH off
+#
+# AppArmor matches the path a file really has, with symbolic links
+# resolved, so name the real directory, not a link to it.
+
+# The directory that holds the ariesd binary. `ariesd upgrade`
+# replaces the binary here and keeps the one it replaced beside it.
+# /usr/local/bin/ariesd is a symbolic link to it and needs no entry.
+@{ariesd_bin}=/opt/aries/bin
+
+# Every directory above it but the root, separated by spaces. `ariesd
+# upgrade` looks at each to find the file it must replace.
+@{ariesd_bin_above}=/opt /opt/aries
+
+# The config file (`--config`, ARIESD_CONFIG).
+@{ariesd_config}=/etc/aries/ariesd.yaml
+
+# The directory of Postgres's unix socket on this machine, as the DSN's
+# host= names it, with the link resolved: Ubuntu's /var/run/postgresql
+# is /run/postgresql.
+@{ariesd_pg_socket}=/run/postgresql
+
+# The directory of the database's client files a DSN may name: its
+# password file (passfile=) and the certificate authority of its TLS
+# (sslrootcert=), for a Postgres on another machine or a managed service.
+@{ariesd_db_files}=/etc/aries/postgres
+
+# The directory of the daemon's unix socket (`socket`; the unit's
+# RuntimeDirectory).
+@{ariesd_run}=/run/aries
+
+# The home directory of the account ariesd runs as. Not under /home:
+# the profiles refuse everything there.
+@{ariesd_home}=/var/lib/aries
+
+# The directory `ariesd upgrade` writes its dump to before a release's
+# migrations (`upgrade_dumps`; by default upgrade-dumps in the home
+# directory).
+@{ariesd_dumps}=@{ariesd_home}/upgrade-dumps
+
+# The file ariesd writes for sshd on a server of many projects
+# (`keys_file`), as its directory and its name, and the hand-maintained
+# file it reads beside it (`authorized_keys`).
+@{ariesd_keys_dir}=@{ariesd_home}/.ssh
+@{ariesd_keys_name}=aries_keys
+@{ariesd_authorized_keys}=@{ariesd_home}/.ssh/authorized_keys
+
+# The file that holds the key the stand-ins in the journal and traces
+# are made with (`telemetry: principals_key`). ariesd makes it at
+# start, with telemetry on or off, in a directory the operator made
+# for it.
+@{ariesd_principals_key}=@{ariesd_home}/telemetry/principals.key
+
+# The HTTPS listener's certificate and its key (`https: tls: files:`),
+# and the directory ACME keeps its account's key and the certificates
+# in (`https: tls: acme: cache:`).
+@{ariesd_tls}=/etc/aries/tls
+@{ariesd_acme}=@{ariesd_home}/acme
+
+# The files of the providers people sign in at (`login: providers:`):
+# each one's client secret, the CA of its certificate, and its key set
+# for a site with no route out.
+@{ariesd_login}=/etc/aries/login
+
+# With SSH off, the file the installer writes the first admin's key
+# line to, which `control init` reads and no sshd does.
+@{ariesd_admin_keys}=/etc/aries/admin.keys
