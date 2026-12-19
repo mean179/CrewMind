@@ -174,7 +174,7 @@ class HTTPTests(unittest.TestCase):
         status, content_type, body = self.request("/")
         self.assertEqual(status, 200)
         self.assertEqual(content_type, "text/html")
-        self.assertIn(b"CrewMind \xe5\x8f\x91\xe5\xb8\x83\xe5\xb7\xa5\xe4\xbd\x9c\xe5\x8f\xb0", body)
+        self.assertIn(b"CrewMind \xe5\x8d\x8f\xe4\xbd\x9c\xe5\xb7\xa5\xe4\xbd\x9c\xe5\x8f\xb0", body)
 
         status, _, body = self.request("/api/snapshot")
         snapshot = json.loads(body)

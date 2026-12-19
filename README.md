@@ -12,8 +12,7 @@ Tailscale HTTPS :443 ──► ariesd serve ──► 本地 PostgreSQL
 
 人类 / 成员机浏览器
         ▼
-Tailscale HTTPS :9443 ──► 发布工作台 BFF ──只读──► Aries
-                                  └──► 兼容测试、组件、发布候选（workbench.json）
+Tailscale HTTPS :9443 ──► 协作工作台 BFF ──只读──► Aries
 ```
 
 ## 初版包含什么
@@ -23,10 +22,10 @@ Tailscale HTTPS :9443 ──► 发布工作台 BFF ──只读──► Aries
 - **独立身份**：每个 Agent 实例一把密钥和一个 Aries principal；人类、Agent、CI service 的权限边界由 Aries 原生模型约束。
 - **Harness 接入**：Claude Code / Codex 用 `aries setup`；DSH 自动合并现有 profile，已有未标记配置时拒绝覆盖。
 - **协作工作流**：拆任务 prompt、Agent 工作协议、PR 模板、Aries workflow、`Aries: <id>` 提交 trailer 约定。
-- **发布工作台**：协调机 BFF 之上的单文件页面，实时投影 Agent、任务、人类 gate、兼容测试和发布建议。
+- **协作工作台**：协调机 BFF 之上的单文件页面，实时投影 Agent、任务、人类 gate 和最近活动。
 - **验证与演示**：预检脚本、端到端演示 runbook、共享记忆与跨 Agent 交接场景。
 
-初版不引入通用 Web 框架、自研队列/记忆库或跨机进程唤醒。发布工作台只增加一个由 `crewmind up/down` 管理的协调机 BFF，不提供任意 Aries 命令代理。
+初版不引入通用 Web 框架、自研队列/记忆库或跨机进程唤醒。协作工作台只增加一个由 `crewmind up/down` 管理的协调机 BFF，不提供任意 Aries 命令代理。
 
 ## 简化命令版使用教程（第二版）
 
@@ -37,7 +36,7 @@ Tailscale HTTPS :9443 ──► 发布工作台 BFF ──只读──► Aries
 完整演示只需要下面四类入口：
 
 ```text
-协调机：初始化 Aries → 初始化发布工作台 → invite 一个 Agent
+协调机：初始化 Aries → 初始化协作工作台 → invite 一个 Agent
 成员机：join 邀请 → 重启 Harness → 会话先 prime
 人类：  request 录入需求 → plan 拆分 → review/approve
 Agent： prime → start → 实现 → PR → 人类合并 → land
@@ -132,6 +131,10 @@ https://<coordinator>.<tailnet>.ts.net:8543/invite/<one-time-token>
 cd /path/to/CrewMind
 bin/crewmind join '<协调节点输出的完整邀请URL>' --repo /path/to/demo-repo
 ```
+
+使用邀请 URL 时，**不要**再先执行 `bin/crewmind identity keygen` 或手工执行 `identity register`。`join` 会完成本机密钥生成、公钥兑换、principal 注册、`.aries.yaml` 校验和 Harness 配置。`identity keygen` 只属于下方的手工备用流程。
+
+邀请 URL 是一次性凭证：默认 10 分钟有效，兑换一次后失效，并且只在协调节点的 `invite` 命令仍在前台运行时可用。不要把真实 URL 写入 README、提交记录或公开聊天；协调节点按 `Ctrl-C` 后需要重新执行 `invite` 获取新地址。
 
 `join` 会依次完成：
 
@@ -309,9 +312,9 @@ bin/crewmind test
 
 `who` 显示的是 Aries 会话活动和任务持有情况，不是成员机的 CPU 或操作系统状态。成员机只要向协调节点发出请求，其 principal、Harness、session 和最近活动就能被本地观察。
 
-### 8. 发布工作台与 Web BFF
+### 8. 协作工作台与 Web BFF
 
-发布工作台是协调机托管的单文件页面，默认使用独立 HTTPS 端口 `9443`。浏览器只连接 BFF，不直接连接 `ariesd`，也拿不到任何 Aries 私钥。
+协作工作台是协调机托管的单文件页面，默认使用独立 HTTPS 端口 `9443`。浏览器只连接 BFF，不直接连接 `ariesd`，也拿不到任何 Aries 私钥。
 
 初始化并启动：
 
@@ -335,10 +338,7 @@ https://<coordinator>.<tailnet>.ts.net:9443/
 
 - **今日待办与人类动作**：合并 Aries 待审批 gate、等待落地的任务和本机个人待办，并给出可复制的终端命令。
 - **Agent 协作状态**：显示 principal、Harness、session、最近活动和当前持有的任务。
-- **兼容测试**：只统计当前发布候选，记录机型、浏览器、分辨率、通过率、阻塞缺陷、commit、测试人和证据链接。
 - **需求看板**：只读展示 Aries 的任务、认领、租约、依赖、验收和 gate；阶段由 Aries 状态计算。
-- **组件库**：保存组件版本、依赖、使用频次和变更情况。
-- **发布建议**：结合 Aries P0/P1 状态和当前候选的兼容测试结果，给出暂缓、有条件或建议上线。
 - **数据与备份**：可导出 JSON 快照；连接模式导入时不会覆盖 Aries 任务。
 
 工作台的数据边界：
@@ -347,13 +347,12 @@ https://<coordinator>.<tailnet>.ts.net:9443/
 |---|---|
 | 需求、任务、claim、租约、依赖、验收、gate、交接 | Aries，网页只读 |
 | Agent principal、Harness、session、最近活动 | Aries `who`，网页只读 |
-| 兼容测试、组件库、当前发布候选 | 协调机 `.runtime/web/workbench.json` |
 | 个人待办 | 浏览器 localStorage |
 | PR、分支和合并 | GitHub |
 
 页面中的需求看板不会提供推进阶段、删除任务或修改 Aries 字段的按钮。需求审核和批准仍在人类终端执行；网页提供可复制的 `crewmind review`、`aries show`、落地命令。Aries 状态变化通过 `/api/events` 的 SSE 事件推送到页面。
 
-兼容测试和组件表单会在连接模式下通过同源 `PUT /api/workbench` 保存到协调机，并带 revision 检查避免静默覆盖。网页改变发布候选、测试通过率或阻塞缺陷时，只影响工作台自身的发布建议，不会修改 Aries 任务。
+当前页面不展示兼容测试和组件库栏目，也不再预置示例待办。需求看板只读取当前 `.aries.yaml` 所指向的 Aries 项目；新仓库应绑定独立 Aries 项目，避免看到其他仓库的历史任务。
 
 如果已经运行过 `bin/crewmind up`，协调节点的 `up`/`down` 会自动启停已初始化的 Web BFF；也可以单独执行：
 
@@ -369,7 +368,6 @@ bin/crewmind web serve   # 前台运行，便于开发调试
 - `GET /api/health`：BFF 与 Aries 连接状态；
 - `GET /api/snapshot`：页面首次加载和刷新使用的聚合快照；
 - `GET /api/events`：SSE 变化通知；
-- `PUT /api/workbench`：保存兼容测试、组件库和发布候选；
 - `GET /`：工作台静态页面。
 
 当前版本不提供“网页直接通过人类 gate”的接口。这样 Agent、普通 tailnet 用户和浏览器脚本都不能借用 BFF 获得人类审批权。
@@ -645,7 +643,7 @@ docs/                            架构、快速开始、演示 runbook、运维
 prompts/                          Planner prompt 与 Agent 工作协议
 scripts/                          初始化、启停、身份、接入、验证脚本
 tests/                            静态一致性检查
-web/index.html                    发布工作台单文件前端
+web/index.html                    协作工作台单文件前端
 third_party/aries/               vendored Aries 0.12.0 源码
 ```
 
@@ -653,7 +651,7 @@ third_party/aries/               vendored Aries 0.12.0 源码
 
 - DSH 的 profile 结构因版本而异。脚本只改写带 CrewMind 标记的 `mcp-aries` 块，并继续生成独立的 JSON 片段；检测到未标记的同名配置时会拒绝覆盖，需要先人工处理冲突。
 - 邀请兑换需要协调节点短暂运行一个前台 Python 服务，并通过临时 Tailscale Serve 端口提供 HTTPS；它会在兑换成功或取消时退出，不是常驻守护进程。
-- 发布工作台的 Aries 数据通过只读 `crewmind-web-reader` service principal 获取；兼容测试、组件和发布候选写入协调机 JSON。当前工作台写接口通过同源检查和动作头阻止浏览器跨站写入，但不提供独立用户登录，不能通过 Tailscale Funnel 暴露到公网。
+- 协作工作台的 Aries 数据通过只读 `crewmind-web-reader` service principal 获取。当前页面不提供任务修改或人类 gate 批准入口，不能通过 Tailscale Funnel 暴露到公网。
 - 初版使用“人类合并后运行 `aries land`”完成落地；GitHub Actions 的 `ci-landed` service principal 留作下一阶段。
 - 多机演示依赖同一 tailnet 的 MagicDNS 与 HTTPS 证书；外部 TLS 代理可通过 `CREWMIND_TAILSCALE_SERVE=0` 和 `CREWMIND_PUBLIC_URL` 接入。
 

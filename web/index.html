@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f2f5fa">
-<title>CrewMind 发布工作台 · Aries 协作与发布建议</title>
+<title>CrewMind 协作工作台 · Aries 任务与 Agent 状态</title>
 <style>
 :root{
   --bg:#f2f5fa;
@@ -383,8 +383,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
     <div class="brand">
       <div class="brand-mark" id="brand-mark" aria-hidden="true"></div>
       <div class="brand-text">
-        <h1>CrewMind 发布工作台</h1>
-        <p>Aries 协作投影 · 兼容测试 · 发布建议 <span class="win-tag" id="connection-tag">连接中…</span></p>
+        <h1>CrewMind 协作工作台</h1>
+        <p>Aries 协作投影 · 需求看板 <span class="win-tag" id="connection-tag">连接中…</span></p>
       </div>
     </div>
     <div class="header-actions">
@@ -398,22 +398,18 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
 <nav class="quick-nav" aria-label="页面导航">
   <a href="#today-section">今日待办</a>
   <a href="#module-agents">Agent 状态</a>
-  <a href="#module-compat">兼容测试</a>
   <a href="#module-board">需求看板</a>
-  <a href="#module-components">组件库</a>
   <a href="#data-section">数据备份</a>
 </nav>
 
 <main id="main" class="page">
   <section id="today-section" aria-labelledby="today-title"></section>
   <section id="module-agents" aria-labelledby="agents-title"></section>
-  <section id="module-compat" aria-labelledby="compat-title"></section>
   <section id="module-board" aria-labelledby="board-title"></section>
-  <section id="module-components" aria-labelledby="components-title"></section>
   <section id="data-section" aria-labelledby="data-title"></section>
 </main>
 
-<footer class="app-footer" id="app-footer">CrewMind 发布工作台 · 正在检测协调机连接…</footer>
+<footer class="app-footer" id="app-footer">CrewMind 协作工作台 · 正在检测协调机连接…</footer>
 
 <div id="drawer-root"></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
@@ -565,12 +561,7 @@ function icon(name, size){
  * 4. 数据层：示例数据、加载、保存、归一化
  * ============================================================ */
 function sampleTodos(){
-  return [
-    { id:'s-todo-1', title:'修复 Edge 1366×768 下兼容测试表格横向溢出', dueDate: todayStr(-1), priority:'P0', done:false, carriedFrom:null, completedAt:null, sample:true, createdAt: nowIso() },
-    { id:'s-todo-2', title:'补测 Windows 10 + Firefox 147 的筛选与导出流程', dueDate: todayStr(0), priority:'P1', done:false, carriedFrom:null, completedAt:null, sample:true, createdAt: nowIso() },
-    { id:'s-todo-3', title:'评审招新报名表单的提测结果并更新需求看板', dueDate: todayStr(0), priority:'P1', done:false, carriedFrom:null, completedAt:null, sample:true, createdAt: nowIso() },
-    { id:'s-todo-4', title:'把兼容测试结论同步到 PR 与站会纪要', dueDate: todayStr(0), priority:'P2', done:false, carriedFrom:null, completedAt:null, sample:true, createdAt: nowIso() }
-  ];
+  return [];
 }
 
 function sampleRequirements(){
@@ -741,7 +732,7 @@ function normalizeState(raw){
       label: String(release.label || 'local-candidate').trim() || 'local-candidate',
       commit: String(release.commit || '').trim()
     },
-    todos: (Array.isArray(raw.todos) ? raw.todos : []).map(normalizeTodo).filter(Boolean),
+    todos: (Array.isArray(raw.todos) ? raw.todos : []).map(normalizeTodo).filter(Boolean).filter(function(t){ return !t.sample; }),
     requirements: (Array.isArray(raw.requirements) ? raw.requirements : []).map(normalizeReq).filter(Boolean),
     tests: (Array.isArray(raw.tests) ? raw.tests : []).map(normalizeTest).filter(Boolean),
     components: (Array.isArray(raw.components) ? raw.components : []).map(normalizeComp).filter(Boolean)
@@ -1224,7 +1215,7 @@ function renderHeader(){
       chip.title = '项目：' + project + (connection.lastSync ? ' · 最近同步：' + formatDateTime(connection.lastSync) : '');
     }
     if(footer){
-      footer.textContent = 'CrewMind 发布工作台 · 协调机 ' + project + ' · 任务只读来自 Aries，工作台数据保存在协调机';
+      footer.textContent = 'CrewMind 协作工作台 · 协调机 ' + project + ' · 需求与 Agent 状态只读来自 Aries';
     }
   }else{
     if(tag) tag.textContent = connection.loading ? '连接中…' : '本机离线模式';
@@ -1240,7 +1231,7 @@ function renderHeader(){
       }
     }
     if(footer){
-      footer.textContent = 'CrewMind 发布工作台 · 本机离线模式 · 未连接到协调机 BFF';
+      footer.textContent = 'CrewMind 协作工作台 · 本机离线模式 · 未连接到协调机 BFF';
     }
   }
 }
@@ -1340,7 +1331,7 @@ function renderToday(){
     toolbar +
     '<div class="todo-list">' + rows + '</div>' +
     '<form class="todo-form" data-form="todo" autocomplete="off">' +
-      '<div class="input-wrap"><label class="sr-only" for="todo-title">待办内容</label><input id="todo-title" name="title" type="text" maxlength="80" placeholder="添加今日待办，例如：回归 Edge 1366×768 表格溢出" required></div>' +
+      '<div class="input-wrap"><label class="sr-only" for="todo-title">待办内容</label><input id="todo-title" name="title" type="text" maxlength="80" placeholder="添加本机待办" required></div>' +
       '<div class="input-wrap"><label class="sr-only" for="todo-priority">优先级</label><select id="todo-priority" name="priority" aria-label="优先级"><option value="P0">P0 紧急</option><option value="P1" selected>P1 重要</option><option value="P2">P2 一般</option></select></div>' +
       '<div class="input-wrap"><label class="sr-only" for="todo-date">截止日期</label><input id="todo-date" name="dueDate" type="date" value="' + today + '" required></div>' +
       '<button type="submit" class="btn btn-primary">' + icon('plus', 18) + ' 添加待办</button>' +
@@ -1638,47 +1629,39 @@ function renderDataSection(){
   const counts = {
     todos: state.todos.length,
     requirements: state.requirements.length,
-    tests: state.tests.length,
-    components: state.components.length
+    actions: connection.connected ? serverActions.length : 0
   };
-  const total = counts.todos + counts.requirements + counts.tests + counts.components;
-  const sampleCount = state.todos.filter(function(x){ return x.sample; }).length +
-    (connection.connected ? 0 : state.requirements.filter(function(x){ return x.sample; }).length) +
-    state.tests.filter(function(x){ return x.sample; }).length +
-    state.components.filter(function(x){ return x.sample; }).length;
+  const total = counts.todos + counts.requirements + counts.actions;
   const lastExport = state.meta && state.meta.lastExportAt ? formatDateTime(state.meta.lastExportAt) : '尚未导出';
 
   const reminder = connection.connected ?
-    '<div class="banner banner-info">' + icon('shield', 18) + '<div>任务、认领、审批和依赖只读来自 Aries；兼容测试、组件库与发布候选由协调机 BFF 持久化。浏览器 localStorage 仅保留离线回退副本。</div></div>' :
-    (total >= 30 ? '<div class="banner banner-warn">' + icon('alert', 18) + '<div>备份提醒：当前共有 ' + total + ' 条记录（已达到 30 条），建议立刻导出 JSON 备份，避免浏览器清理数据造成丢失。</div></div>' :
-      '<div class="banner banner-info">' + icon('shield', 18) + '<div>数据只保存在当前电脑的浏览器中，不会上传网络。建议每满 30 条记录导出一次 JSON；换电脑或重装系统前请先导出，再用「导入恢复」迁移。</div></div>');
+    '<div class="banner banner-info">' + icon('shield', 18) + '<div>任务、认领、审批和 Agent 状态只读来自 Aries。今日待办中的本机事项仅保存在当前浏览器。</div></div>' :
+    '<div class="banner banner-info">' + icon('shield', 18) + '<div>当前为本机离线模式；本机待办仅保存在浏览器中，连接协调机后才会显示 Aries 任务与 Agent。</div></div>';
 
   const modeText = connection.connected ? '协调机 BFF' : (storageMode === 'local' ? '本机浏览器' : '内存模式');
-  const modeFoot = connection.connected ? 'Aries 只读投影 · workbench.json 持久化' : (storageMode === 'local' ? 'localStorage · 关闭页面不丢失' : '请关闭前导出 JSON，否则数据会丢失');
+  const modeFoot = connection.connected ? 'Aries 只读投影 · 本机待办使用 localStorage' : (storageMode === 'local' ? 'localStorage · 关闭页面不丢失' : '请关闭前复制或导出待办');
 
   root.innerHTML = '<div class="card section-card">' +
     '<div class="section-head">' +
       '<div class="section-title-wrap">' +
         '<div class="icon-tile accent">' + icon('database', 22) + '</div>' +
-        '<div><h2 id="data-title">数据与备份</h2><p class="section-sub">' + (connection.connected ? '协调机是工作台数据源；JSON 导出可以作为发布快照或离线备份' : '导出 JSON / 导入恢复，换电脑、换浏览器都能带着数据走') + '</p></div>' +
+        '<div><h2 id="data-title">数据与备份</h2><p class="section-sub">导出当前任务与本机待办快照</p></div>' +
       '</div>' +
       '<span class="badge badge-' + (connection.connected ? 'ok' : (storageMode === 'local' ? 'ok' : 'warn')) + '">' + (connection.connected ? '协调机已连接' : (storageMode === 'local' ? '本地离线可用' : '内存模式')) + '</span>' +
     '</div>' +
     reminder +
     '<div class="data-stats">' +
       '<div class="data-stat"><span>存储方式</span><strong>' + modeText + '</strong><em>' + modeFoot + '</em></div>' +
-      '<div class="data-stat"><span>记录总数</span><strong>' + total + ' 条</strong><em>待办 ' + counts.todos + ' · 需求 ' + counts.requirements + ' · 测试 ' + counts.tests + ' · 组件 ' + counts.components + '</em></div>' +
-      '<div class="data-stat"><span>最近保存</span><strong>' + (state.meta && state.meta.lastSaved ? formatDateTime(state.meta.lastSaved) : '—') + '</strong><em>' + (connection.connected ? '工作台修改同步到协调机' : '每次修改自动保存') + '</em></div>' +
-      '<div class="data-stat"><span>上次导出</span><strong>' + lastExport + '</strong><em>' + (sampleCount ? '当前含 ' + sampleCount + ' 条示例数据' : '当前没有示例数据') + '</em></div>' +
+      '<div class="data-stat"><span>当前数据</span><strong>' + total + ' 条</strong><em>本机待办 ' + counts.todos + ' · Aries 任务 ' + counts.requirements + ' · 人类动作 ' + counts.actions + '</em></div>' +
+      '<div class="data-stat"><span>最近同步</span><strong>' + (connection.lastSync ? formatDateTime(connection.lastSync) : (state.meta && state.meta.lastSaved ? formatDateTime(state.meta.lastSaved) : '—')) + '</strong><em>' + (connection.connected ? 'Aries 快照只读刷新' : '本机自动保存') + '</em></div>' +
+      '<div class="data-stat"><span>上次导出</span><strong>' + lastExport + '</strong><em>仅导出当前页面可见数据</em></div>' +
     '</div>' +
     '<div class="data-actions">' +
       '<button type="button" class="btn btn-primary" data-action="export-json">' + icon('download', 18) + ' 导出 JSON 备份</button>' +
       '<button type="button" class="btn" data-action="import-json">' + icon('upload', 18) + ' 导入恢复</button>' +
-      '<button type="button" class="btn" data-action="restore-samples">' + icon('refresh', 18) + ' 重载示例</button>' +
-      '<button type="button" class="btn" data-action="clear-samples"' + (sampleCount ? '' : ' disabled style="opacity:.5;cursor:not-allowed"') + '>' + icon('trash', 18) + ' 清空示例</button>' +
-      '<button type="button" class="btn btn-danger" data-action="clear-all">' + icon('trash', 18) + (connection.connected ? ' 清空工作台数据' : ' 清空全部') + '</button>' +
+      '<button type="button" class="btn btn-danger" data-action="clear-all">' + icon('trash', 18) + ' 清空本机待办</button>' +
     '</div>' +
-    '<p class="data-note">' + (connection.connected ? '连接模式下，导入只会更新本机待办、兼容测试、组件库和发布候选；Aries 任务、依赖、claim 与 gate 不会被覆盖。' : '导出文件为纯 JSON 文本，包含待办、需求、兼容测试、组件库与备份时间。导入时会先校验格式并二次确认覆盖，不会自动上传到任何服务器。') + '</p>' +
+    '<p class="data-note">导入只恢复本机待办；Aries 任务、依赖、claim 和 gate 永远不会被网页覆盖。</p>' +
   '</div>';
 }
 
@@ -1828,7 +1811,14 @@ function exportJSON(){
   try{
     state.meta.lastExportAt = nowIso();
     saveState();
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type:'application/json;charset=utf-8' });
+    const snapshot = {
+      version: 2,
+      exportedAt: nowIso(),
+      project: connection.project || null,
+      todos: state.todos,
+      requirements: state.requirements
+    };
+    const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type:'application/json;charset=utf-8' });
     downloadBlob(blob, 'crewmind-workbench-' + todayStr(0) + '.json');
     refreshAll();
     toast('已导出 JSON 备份');
@@ -1845,17 +1835,8 @@ function importFile(file){
       const raw = JSON.parse(String(reader.result));
       if(!isValidState(raw)) throw new Error('JSON 结构不符合工作台格式');
       const imported = normalizeState(raw);
-      if(connection.connected){
-        if(!confirm('导入将覆盖本机待办、兼容测试、组件库和发布候选；Aries 任务不会被修改，确定继续吗？')) return;
-        state.todos = imported.todos;
-        state.tests = imported.tests;
-        state.components = imported.components;
-        state.release = imported.release;
-        commit('已导入工作台数据；Aries 任务保持不变', 'workbench');
-        return;
-      }
-      if(!confirm('导入将覆盖当前全部数据（待办、需求、测试、组件），确定继续吗？')) return;
-      state = imported;
+      if(!confirm('导入将替换当前本机待办；Aries 任务不会被修改，确定继续吗？')) return;
+      state.todos = imported.todos;
       storageMode = detectStorage();
       saveState();
       refreshAll();
@@ -1905,19 +1886,9 @@ function restoreSamples(){
 }
 
 function clearAll(){
-  if(connection.connected){
-    if(!confirm('确定清空本机待办、兼容测试和组件记录吗？Aries 中的任务和 gate 不会被修改。')) return;
-    state.todos = [];
-    state.tests = [];
-    state.components = [];
-    state.release = { label: 'current', commit: '' };
-    commit('已清空工作台数据；Aries 任务保持不变', 'workbench');
-    return;
-  }
-  if(!confirm('确定清空全部数据吗？此操作不可撤销，建议先导出 JSON 备份。')) return;
-  if(!confirm('再次确认：所有待办、需求、兼容测试和组件记录都会被删除，确定继续？')) return;
-  state = emptyState();
-  commit('已清空全部数据');
+  if(!confirm('确定清空本机待办吗？Aries 任务和 gate 不会受到影响。')) return;
+  state.todos = [];
+  commit('已清空本机待办');
 }
 
 function toggleTodo(id){
@@ -2250,9 +2221,7 @@ function refreshAll(){
   renderHeader();
   renderToday();
   renderAgents();
-  renderCompat();
   renderBoard();
-  renderComponents();
   renderDataSection();
 }
 
